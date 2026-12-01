@@ -23,6 +23,8 @@ For storage, we use a **two-tier architecture: Otter (L1) + Redis (L2)**. Otter 
 
 The cache is compiled into all images (dev and prod) but **only activated in production** via environment variables. This keeps the developer experience unchanged while ensuring the production setup is always tested with the same binary.
 
+The cache **only covers API responses** served by PHP: the `cache` handler sits after the Keycloak and Next.js `reverse_proxy` directives in the Caddyfile. In production, Souin served proxied Next.js responses (HTML pages and `/_next/static` chunks) from Otter and Redis with empty or truncated bodies. Next.js marks its chunks `immutable` for a year, so Cloudflare cached a truncated Turbopack runtime chunk, which broke every page of the PWA. The PWA has its own caching (immutable hashed assets cached by the CDN), and the invalidation through surrogate keys only applies to API resources.
+
 ## Links
 
 * [Souin — HTTP cache module for Caddy](https://github.com/darkweak/souin)

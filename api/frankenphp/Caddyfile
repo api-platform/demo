@@ -72,8 +72,6 @@
 	header ?Permissions-Policy "browsing-topics=()"
 
 	route {
-		{$CADDY_SERVER_CACHE}
-
 		# Matches requests for OIDC routes
 		@oidc expression path('/oidc/*')
 
@@ -96,6 +94,11 @@
 		# Comment the following line if you don't want Next.js to catch requests for HTML documents.
 		# In this case, they will be handled by the PHP app.
 		reverse_proxy @pwa http://{$PWA_UPSTREAM}
+
+		# HTTP cache for the API only, placed after the proxies so that it never sees Keycloak
+		# and Next.js responses: Souin served those from its stores with empty or truncated
+		# bodies, and Cloudflare then kept the broken "immutable" Next.js chunks for a year.
+		{$CADDY_SERVER_CACHE}
 
 		@phpRoute {
 			not path /.well-known/mercure*
