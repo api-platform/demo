@@ -23,6 +23,7 @@ security:
             lazy: true
             provider: app_user_provider
             stateless: true
+            entry_point: App\Security\Http\EntryPoint\ProblemDetailsEntryPoint
 
             # Activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall
