@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema.json
 # see https://symfony.com/doc/current/reference/configuration/framework.html
 framework:
     secret: '%env(APP_SECRET)%'
@@ -29,5 +30,3 @@ framework:
 when@test:
     framework:
         test: true
-        #session:
-        #    storage_factory_id: session.storage.factory.mock_file
