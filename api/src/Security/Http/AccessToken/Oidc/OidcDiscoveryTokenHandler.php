@@ -86,16 +86,15 @@ final readonly class OidcDiscoveryTokenHandler implements AccessTokenHandlerInte
 
         try {
             // Decode the token
-            $signature = null;
-            $jws = $this->jwsLoader->loadAndVerifyWithKeySet(
+            $result = $this->jwsLoader->loadAndVerify(
                 token: $accessToken,
-                keyset: $keyset,
-                signature: $signature,
+                keys: $keyset,
             );
+            $jws = $result->getJws();
 
             $claims = json_decode((string) $jws->getPayload(), true);
             $this->claimCheckerManager->check(claims: $claims, mandatoryClaims: [$this->claim]);
-            $this->headerCheckerManager->check(jwt: $jws, index: 0);
+            $this->headerCheckerManager->check(jwt: $jws, index: $result->getSignatureIndex());
 
             // UserLoader argument can be overridden by a UserProvider on AccessTokenAuthenticator::authenticate
             return new UserBadge($claims[$this->claim], new FallbackUserLoader(fn (): \Symfony\Component\Security\Core\User\OidcUser => $this->createUser($claims)), $claims);
