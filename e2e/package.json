@@ -8,7 +8,7 @@
   "license": "ISC",
   "description": "",
   "devDependencies": {
-    "@playwright/test": "^1.63.0",
-    "@types/node": "^24.13.5"
+    "@playwright/test": "^1.65.2",
+    "@types/node": "^24.19.4"
   }
 }
