@@ -1,3 +1,4 @@
+# yaml-language-server: $schema=../schema.json
 security:
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
@@ -7,7 +8,7 @@ security:
     firewalls:
         dev:
             # Ensure dev tools and static assets are always allowed
-            pattern: ^/(_profiler|_wdt|assets|build)/
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
             security: false
         # RFC 9728 metadata must stay public: a client holding an invalid token still has to discover the authorization server
         oauth_metadata:
@@ -22,6 +23,7 @@ security:
             lazy: true
             provider: app_user_provider
             stateless: true
+            entry_point: App\Security\Http\EntryPoint\ProblemDetailsEntryPoint
 
             # Activate different ways to authenticate
             # https://symfony.com/doc/current/security.html#the-firewall

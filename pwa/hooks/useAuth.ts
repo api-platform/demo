@@ -54,5 +54,7 @@ export async function signInWithKeycloak(callbackURL?: string) {
 
 export function signOutWithKeycloak(redirectUri?: string) {
   // Server-side route retrieves idToken from account, revokes session, and redirects to Keycloak logout
+  // A route handler redirecting off-site needs a full page load: client-side navigation cannot follow it
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.href = `/api/auth/keycloak-logout?post_logout_redirect_uri=${encodeURIComponent(redirectUri ?? `${window.location.origin}/books`)}`;
 }

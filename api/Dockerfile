@@ -4,7 +4,7 @@
 
 
 # Versions
-FROM docker.io/dunglas/frankenphp:1.12.7-php8.5 AS frankenphp_upstream
+FROM docker.io/dunglas/frankenphp:1.14.0-php8.5 AS frankenphp_upstream
 
 
 # The different stages of this Dockerfile are meant to be built into separate images
@@ -13,13 +13,7 @@ FROM docker.io/dunglas/frankenphp:1.12.7-php8.5 AS frankenphp_upstream
 
 
 # Build FrankenPHP with Mercure, Vulcain and Souin (HTTP cache) modules
-FROM docker.io/dunglas/frankenphp:1.12.7-builder AS builder
-
-# The builder image ships Go 1.26 and pins GOTOOLCHAIN=local, which forbids fetching a
-# newer toolchain. Caddy modules declare their own minimum: github.com/dunglas/mercure/caddy
-# v1.0.0 requires Go >= 1.27, which fails the build. Restore the Go default so the toolchain
-# required by the modules is downloaded on demand.
-ENV GOTOOLCHAIN=auto
+FROM docker.io/dunglas/frankenphp:1.14.0-builder-php8.5 AS builder
 
 # Install xcaddy to build a custom FrankenPHP binary with additional Caddy modules
 # CGO_ENABLED=0: xcaddy is a pure Go tool and must not be compiled with CGO
@@ -35,7 +29,7 @@ RUN CGO_ENABLED=1 \
 		--output /usr/local/bin/frankenphp \
 		--with github.com/dunglas/caddy-cbrotli \
 		--with github.com/dunglas/frankenphp/caddy \
-		--with github.com/dunglas/mercure/caddy \
+		--with github.com/dunglas/mercure/caddy@v1.1.7 \
 		--with github.com/dunglas/vulcain/caddy \
 		--with github.com/darkweak/souin/plugins/caddy \
 		--with github.com/darkweak/storages/otter/caddy \

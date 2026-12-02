@@ -26,6 +26,6 @@ appVersion: 5.0.9
 
 dependencies:
   - name: external-dns
-    version: 1.22.0
+    version: 1.24.0
     repository: https://kubernetes-sigs.github.io/external-dns/
     condition: external-dns.enabled
