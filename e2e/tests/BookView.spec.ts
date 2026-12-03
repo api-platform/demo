@@ -37,8 +37,8 @@ test.describe("Book view", () => {
 
     await expect(page).toHaveURL(/\/books\/.*\/hyperion-dan-simmons$/);
     // note: book is already bookmarked in the fixtures
-    await expect(page.getByRole("button", { name: "Bookmark" })).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Bookmarked" })).toHaveCount(1);
+    await expect(page.getByRole("button", { name: "Bookmark", exact: true })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Bookmarked", exact: true })).toHaveCount(1);
 
     await bookPage.unbookmark();
     await page.waitForTimeout(100);

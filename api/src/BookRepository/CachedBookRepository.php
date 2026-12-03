@@ -89,7 +89,7 @@ final readonly class CachedBookRepository implements BookRepositoryInterface
     private function save(CacheItemInterface $item, ?BookData $data): ?BookData
     {
         // the jitter spreads the refreshes of entries cached at the same time over several nights
-        $ttl = $data instanceof \App\BookRepository\BookData ? self::TTL + random_int(0, self::TTL_JITTER) : self::NOT_FOUND_TTL;
+        $ttl = $data instanceof BookData ? self::TTL + random_int(0, self::TTL_JITTER) : self::NOT_FOUND_TTL;
         $this->bookDataCache->save($item->set(['data' => $data, 'refreshAt' => time() + $ttl]));
 
         return $data;

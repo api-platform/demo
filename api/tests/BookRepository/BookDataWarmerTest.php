@@ -41,7 +41,8 @@ final class BookDataWarmerTest extends TestCase
         $this->decoratedMock->expects($this->once())
             ->method('find')
             ->with('https://openlibrary.org/books/OL2M.json')
-            ->willReturn(new BookData('https://openlibrary.org/books/OL2M.json', 'Missing'));
+            ->willReturn(new BookData('https://openlibrary.org/books/OL2M.json', 'Missing'))
+        ;
 
         $this->warmer->warmUp(['https://openlibrary.org/books/OL1M.json', 'https://openlibrary.org/books/OL2M.json'], 10);
     }
@@ -51,7 +52,8 @@ final class BookDataWarmerTest extends TestCase
     {
         $this->decoratedMock->expects($this->exactly(2))
             ->method('find')
-            ->willThrowException(new BookDataUnavailableException('https://openlibrary.org/books/OL1M.json'));
+            ->willThrowException(new BookDataUnavailableException('https://openlibrary.org/books/OL1M.json'))
+        ;
 
         $this->warmer->warmUp(['https://openlibrary.org/books/OL1M.json', 'https://openlibrary.org/books/OL2M.json'], 10);
     }
@@ -61,7 +63,8 @@ final class BookDataWarmerTest extends TestCase
     {
         $this->decoratedMock->expects($this->once())
             ->method('find')
-            ->willThrowException(new BookDataUnavailableException('https://openlibrary.org/books/OL1M.json', RejectedException::withServiceName('openlibrary.org')));
+            ->willThrowException(new BookDataUnavailableException('https://openlibrary.org/books/OL1M.json', RejectedException::withServiceName('openlibrary.org')))
+        ;
 
         $this->warmer->warmUp(['https://openlibrary.org/books/OL1M.json', 'https://openlibrary.org/books/OL2M.json'], 10);
     }

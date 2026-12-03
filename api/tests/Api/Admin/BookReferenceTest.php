@@ -6,7 +6,6 @@ namespace App\Tests\Api\Admin;
 
 use ApiPlatform\Test\ApiTestCase;
 use ApiPlatform\Test\Client;
-use App\BookRepository\BookRepositoryInterface;
 use App\DataFixtures\Factory\UserFactory;
 use App\Tests\Api\Admin\Trait\UsersDataProviderTrait;
 use App\Tests\Api\Security\TokenGenerator;

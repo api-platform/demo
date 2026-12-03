@@ -61,11 +61,13 @@ final class BookDataNormalizerTest extends TestCase
         $this->repositoryMock->expects($this->once())
             ->method('find')
             ->with('https://openlibrary.org/books/OL2055137M.json')
-            ->willReturn(new BookData($this->book->book, 'Hyperion', 'Dan Simmons', 'https://covers.openlibrary.org/b/id/8303191-L.jpg', 'A novel.', '1990'));
+            ->willReturn(new BookData($this->book->book, 'Hyperion', 'Dan Simmons', 'https://covers.openlibrary.org/b/id/8303191-L.jpg', 'A novel.', '1990'))
+        ;
         $this->normalizerMock->expects($this->once())
             ->method('normalize')
             ->with($this->book, 'jsonld', [BookDataNormalizer::class => true, AbstractNormalizer::GROUPS => ['Book:read']])
-            ->willReturn(['book' => $this->book->book]);
+            ->willReturn(['book' => $this->book->book])
+        ;
 
         self::assertSame(['book' => $this->book->book], $this->normalizer->normalize($this->book, 'jsonld', [AbstractNormalizer::GROUPS => ['Book:read']]));
         self::assertSame('https://covers.openlibrary.org/b/id/8303191-L.jpg', $this->book->image);
@@ -78,10 +80,12 @@ final class BookDataNormalizerTest extends TestCase
     {
         $this->repositoryMock->expects($this->once())
             ->method('find')
-            ->willThrowException(new BookDataUnavailableException($this->book->book));
+            ->willThrowException(new BookDataUnavailableException($this->book->book))
+        ;
         $this->normalizerMock->expects($this->once())
             ->method('normalize')
-            ->willReturn(['book' => $this->book->book]);
+            ->willReturn(['book' => $this->book->book])
+        ;
 
         self::assertSame(['book' => $this->book->book], $this->normalizer->normalize($this->book, 'jsonld', [AbstractNormalizer::GROUPS => ['Book:read']]));
         self::assertNull($this->book->image);

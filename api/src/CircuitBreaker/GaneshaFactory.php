@@ -27,7 +27,8 @@ final class GaneshaFactory
             ->failureRateThreshold(50)
             ->minimumRequests(3)
             ->intervalToHalfOpen(30)
-            ->build();
+            ->build()
+        ;
 
         $ganesha->subscribe(static function (string $event, string $service, string $message) use ($logger): void {
             $logger->warning('Circuit breaker event "{event}" on {service}: {message}', [
