@@ -28,7 +28,8 @@ final readonly class GutendexBookRepository implements RestrictedBookRepositoryI
     {
         $data = $this->get($url);
 
-        return null === $data ? null : $this->createBookData($url, $data);
+        // e.g. the book list: not a book
+        return \is_string($data['title'] ?? null) ? $this->createBookData($url, $data) : null;
     }
 
     /**
@@ -38,10 +39,10 @@ final readonly class GutendexBookRepository implements RestrictedBookRepositoryI
     {
         $data = $this->get(self::BASE_URL . '/books/?' . http_build_query(['search' => $query]));
 
-        return array_map(
+        return array_values(array_map(
             fn (array $book): BookData => $this->createBookData(\sprintf('%s/books/%d.json', self::BASE_URL, $book['id']), $book),
-            $data['results'] ?? [],
-        );
+            array_filter($data['results'] ?? [], static fn (array $book): bool => isset($book['id']) && \is_string($book['title'] ?? null)),
+        ));
     }
 
     /**
@@ -66,7 +67,7 @@ final readonly class GutendexBookRepository implements RestrictedBookRepositoryI
         try {
             $response = $this->gutendexClient->request('GET', $url, ['headers' => ['Accept' => 'application/json']]);
             $statusCode = $response->getStatusCode();
-            if (429 === $statusCode || $statusCode >= 500) {
+            if (\in_array($statusCode, [408, 429], true) || $statusCode >= 500) {
                 throw new BookDataUnavailableException($url);
             }
 

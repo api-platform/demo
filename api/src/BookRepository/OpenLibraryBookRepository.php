@@ -14,6 +14,9 @@ final readonly class OpenLibraryBookRepository implements RestrictedBookReposito
 {
     private const string BASE_URL = 'https://openlibrary.org';
 
+    // a book needs up to 3 requests: they share the timeout of one, to stay below the timeout of the HTTP cache
+    private const float MAX_DURATION = 15.0;
+
     public function __construct(
         private HttpClientInterface $openLibraryClient,
     ) {
@@ -26,14 +29,16 @@ final readonly class OpenLibraryBookRepository implements RestrictedBookReposito
 
     public function find(string $url): ?BookData
     {
-        $edition = $this->get($url);
-        if (null === $edition) {
+        $deadline = microtime(true) + self::MAX_DURATION;
+        $edition = $this->get($url, $deadline);
+        // e.g. an author or a work url: not an edition
+        if (!\is_string($edition['title'] ?? null)) {
             return null;
         }
 
         $author = null;
         if (isset($edition['authors'][0]['key'])) {
-            $author = $this->get(self::BASE_URL . $edition['authors'][0]['key'] . '.json')['name'] ?? null;
+            $author = $this->get(self::BASE_URL . $edition['authors'][0]['key'] . '.json', $deadline)['name'] ?? null;
         }
 
         $image = $this->getCover($edition);
@@ -41,7 +46,7 @@ final readonly class OpenLibraryBookRepository implements RestrictedBookReposito
 
         // the edition often lacks the description or the cover, which are then set on the work
         if ((null === $image || null === $description) && isset($edition['works'][0]['key'])) {
-            $work = $this->get(self::BASE_URL . $edition['works'][0]['key'] . '.json') ?? [];
+            $work = $this->get(self::BASE_URL . $edition['works'][0]['key'] . '.json', $deadline) ?? [];
             $image ??= $this->getCover($work);
             $description ??= $this->getDescription($work);
         }
@@ -62,12 +67,20 @@ final readonly class OpenLibraryBookRepository implements RestrictedBookReposito
      *
      * @return array<string, mixed>|null null if the resource does not exist
      */
-    private function get(string $url): ?array
+    private function get(string $url, float $deadline): ?array
     {
+        $maxDuration = $deadline - microtime(true);
+        if ($maxDuration <= 0) {
+            throw new BookDataUnavailableException($url);
+        }
+
         try {
-            $response = $this->openLibraryClient->request('GET', $url, ['headers' => ['Accept' => 'application/json']]);
+            $response = $this->openLibraryClient->request('GET', $url, [
+                'headers' => ['Accept' => 'application/json'],
+                'max_duration' => $maxDuration,
+            ]);
             $statusCode = $response->getStatusCode();
-            if (429 === $statusCode || $statusCode >= 500) {
+            if (\in_array($statusCode, [408, 429], true) || $statusCode >= 500) {
                 throw new BookDataUnavailableException($url);
             }
 

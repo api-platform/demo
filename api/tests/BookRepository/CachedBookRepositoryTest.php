@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\BookRepository;
 
+use Ackintosh\Ganesha\Exception\RejectedException;
 use App\BookRepository\BookData;
 use App\BookRepository\BookRepositoryInterface;
 use App\BookRepository\CachedBookRepository;
@@ -12,6 +13,7 @@ use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Cache\Adapter\ArrayAdapter;
+use Symfony\Component\Clock\MockClock;
 
 final class CachedBookRepositoryTest extends TestCase
 {
@@ -63,6 +65,19 @@ final class CachedBookRepositoryTest extends TestCase
     }
 
     #[Test]
+    public function itRequestsAnUnknownBookAgainOnceItsEntryExpired(): void
+    {
+        $clock = new MockClock();
+        $repository = new CachedBookRepository($this->decoratedMock, new ArrayAdapter(clock: $clock));
+        $data = new BookData(self::URL, 'Hyperion');
+        $this->decoratedMock->expects($this->exactly(2))->method('find')->willReturnOnConsecutiveCalls(null, $data);
+
+        self::assertNull($repository->find(self::URL));
+        $clock->sleep(86400 + 1);
+        self::assertEquals($data, $repository->find(self::URL));
+    }
+
+    #[Test]
     public function itDoesNotCacheAnUnavailableSource(): void
     {
         $data = new BookData(self::URL, 'Hyperion');
@@ -107,6 +122,22 @@ final class CachedBookRepositoryTest extends TestCase
         $this->cacheStaleEntry($data);
 
         self::assertTrue($this->repository->refresh(self::URL));
+        self::assertEquals($data, $this->repository->find(self::URL));
+    }
+
+    #[Test]
+    public function itReportsAnOpenCircuitWhenRefreshingAStaleEntry(): void
+    {
+        $data = new BookData(self::URL, 'Hyperion');
+        $this->decoratedMock->expects($this->once())->method('find')->willThrowException(new BookDataUnavailableException(self::URL, new RejectedException()));
+        $this->cacheStaleEntry($data);
+
+        try {
+            $this->repository->refresh(self::URL);
+            self::fail('The open circuit is not reported.');
+        } catch (BookDataUnavailableException) {
+        }
+
         self::assertEquals($data, $this->repository->find(self::URL));
     }
 

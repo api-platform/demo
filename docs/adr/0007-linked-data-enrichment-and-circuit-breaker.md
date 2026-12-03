@@ -58,8 +58,8 @@ When a source is unavailable:
 A page of books absent from the cache would request the sources book after book, beyond the timeout of the HTTP cache
 (Souin answered 504 errors). A request spends at most **4 seconds** requesting the sources: beyond it, the remaining
 books are only enriched from the cache. An incomplete or degraded response is kept 60 seconds by the HTTP cache instead
-of an hour, so that it is completed soon. The timeout of the HTTP cache (20 seconds) is above the timeout of the clients
-of the sources (15 seconds), so that the API answers a 503 error instead.
+of an hour, so that it is completed soon. The requests of a book (up to 3) share a 15 seconds timeout, and the timeout
+of the HTTP cache (30 seconds) is above the longest enrichment of a request, so that the API answers instead.
 
 The PWA displays the data of the API, and its optimized images are cached in Redis too, shared by the pwa pods.
 

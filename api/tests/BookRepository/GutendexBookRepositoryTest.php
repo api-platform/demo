@@ -53,6 +53,14 @@ final class GutendexBookRepositoryTest extends TestCase
     }
 
     #[Test]
+    public function itReturnsNullForAResourceWhichIsNotABook(): void
+    {
+        $repository = new GutendexBookRepository(new MockHttpClient(new JsonMockResponse(['count' => 1, 'results' => [self::BOOK]])));
+
+        self::assertNull($repository->find('https://gutendex.com/books/'));
+    }
+
+    #[Test]
     public function itSearchesBooks(): void
     {
         $client = new MockHttpClient(new JsonMockResponse(['count' => 1, 'results' => [self::BOOK]]));

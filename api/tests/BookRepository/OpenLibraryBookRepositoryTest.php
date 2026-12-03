@@ -74,11 +74,36 @@ final class OpenLibraryBookRepositoryTest extends TestCase
     }
 
     #[Test]
+    public function itSharesTheTimeoutOfOneRequestBetweenTheRequestsOfABook(): void
+    {
+        $maxDurations = [];
+        $repository = new OpenLibraryBookRepository(new MockHttpClient(static function (string $method, string $url, array $options) use (&$maxDurations): ResponseInterface {
+            $maxDurations[] = $options['max_duration'];
+
+            return new JsonMockResponse(self::URL === $url ? ['title' => 'Hyperion', 'authors' => [['key' => '/authors/OL235668A']]] : ['name' => 'Dan Simmons']);
+        }));
+
+        $repository->find(self::URL);
+
+        self::assertCount(2, $maxDurations);
+        self::assertLessThanOrEqual(15.0, $maxDurations[0]);
+        self::assertLessThan($maxDurations[0], $maxDurations[1]);
+    }
+
+    #[Test]
     public function itReturnsNullForAnUnknownBook(): void
     {
         $repository = new OpenLibraryBookRepository(new MockHttpClient(new JsonMockResponse(['error' => 'notfound'], ['http_code' => 404])));
 
         self::assertNull($repository->find(self::URL));
+    }
+
+    #[Test]
+    public function itReturnsNullForAResourceWhichIsNotAnEdition(): void
+    {
+        $repository = new OpenLibraryBookRepository(new MockHttpClient(new JsonMockResponse(['key' => '/authors/OL235668A', 'name' => 'Dan Simmons'])));
+
+        self::assertNull($repository->find('https://openlibrary.org/authors/OL235668A.json'));
     }
 
     #[Test]
@@ -94,6 +119,7 @@ final class OpenLibraryBookRepositoryTest extends TestCase
 
     public static function getUnavailableResponses(): iterable
     {
+        yield 'request timeout' => [new MockResponse('', ['http_code' => 408])];
         yield 'rate limit' => [new MockResponse('', ['http_code' => 429])];
         yield 'server error' => [new MockResponse('', ['http_code' => 503])];
         yield 'network error' => [new MockResponse('', ['error' => 'Connection refused'])];

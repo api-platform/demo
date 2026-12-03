@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\BookRepository;
 
+use Ackintosh\Ganesha\Exception\RejectedException;
 use App\BookRepository\Exception\BookDataUnavailableException;
 use Psr\Cache\CacheItemInterface;
 use Psr\Cache\CacheItemPoolInterface;
@@ -70,7 +71,8 @@ final readonly class CachedBookRepository implements BookRepositoryInterface
         try {
             $this->save($item, $this->decorated->find($url));
         } catch (BookDataUnavailableException $bookDataUnavailableException) {
-            if (!$item->isHit()) {
+            // an open circuit is reported, for the warmer to stop: the source was not even requested
+            if (!$item->isHit() || $bookDataUnavailableException->getPrevious() instanceof RejectedException) {
                 throw $bookDataUnavailableException;
             }
         }
@@ -95,6 +97,8 @@ final readonly class CachedBookRepository implements BookRepositoryInterface
     {
         // the jitter spreads the refreshes of entries cached at the same time over several nights
         $ttl = $data instanceof BookData ? self::TTL + random_int(0, self::TTL_JITTER) : self::NOT_FOUND_TTL;
+        // find() never refreshes and the warmer only refreshes the stored books: an unknown url must expire
+        $item->expiresAfter($data instanceof BookData ? null : self::NOT_FOUND_TTL);
         $this->bookDataCache->save($item->set(['data' => $data, 'refreshAt' => time() + $ttl]));
 
         return $data;

@@ -37,9 +37,9 @@ php:
         key {
             headers Accept
         }
-        # Above the timeout of the clients of the book data sources (15 s), so that the API answers a 503
+        # Above the longest enrichment of a request (4 s of budget, then up to 15 s for a book): the API answers
         timeout {
-            backend 20s
+            backend 30s
         }
         # Redis only, shared by the php pods: an in-memory storer (e.g. Otter) would be read first, and a
         # purge only reaches the storers of the pod handling it, so the other pods would serve stale responses
