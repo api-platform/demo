@@ -16,6 +16,8 @@ parameters:
     # Redis database 0 belongs to Souin, database 2 to the PWA. Without short timeouts, an unreachable
     # Redis would hang every request (30 seconds to connect and no read timeout by default).
     env(REDIS_URL): 'redis://redis:6379/1?timeout=1&read_timeout=1'
+    # Redis database of Souin (HTTP cache), flushed after loading the fixtures
+    env(HTTP_CACHE_REDIS_URL): 'redis://redis:6379/0?timeout=1&read_timeout=1'
 
 services:
     # default configuration for services in *this* file
@@ -36,6 +38,11 @@ services:
         class: Redis
         factory: ['Symfony\Component\Cache\Adapter\RedisAdapter', 'createConnection']
         arguments: ['%env(REDIS_URL)%', { lazy: true }]
+
+    app.http_cache.redis:
+        class: Redis
+        factory: ['Symfony\Component\Cache\Adapter\RedisAdapter', 'createConnection']
+        arguments: ['%env(HTTP_CACHE_REDIS_URL)%', { lazy: true }]
 
     Ackintosh\Ganesha:
         factory: ['App\CircuitBreaker\GaneshaFactory', 'create']

@@ -32,7 +32,6 @@ RUN CGO_ENABLED=1 \
 		--with github.com/dunglas/mercure/caddy@v1.1.7 \
 		--with github.com/dunglas/vulcain/caddy \
 		--with github.com/darkweak/souin/plugins/caddy \
-		--with github.com/darkweak/storages/otter/caddy \
 		--with github.com/darkweak/storages/redis/caddy
 
 

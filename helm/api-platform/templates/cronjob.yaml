@@ -72,6 +72,11 @@ spec:
                     secretKeyRef:
                       name: {{ include "api-platform.fullname" . }}
                       key: database-url
+                - name: HTTP_CACHE_REDIS_URL
+                  valueFrom:
+                    configMapKeyRef:
+                      name: {{ include "api-platform.fullname" . }}
+                      key: php-http-cache-redis-url
                 - name: REDIS_URL
                   valueFrom:
                     configMapKeyRef:

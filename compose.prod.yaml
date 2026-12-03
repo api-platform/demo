@@ -22,10 +22,10 @@ services:
             key {
                 headers Accept
             }
+            # Redis only, shared by the php instances: see helm/api-platform/values.yaml
             redis {
                 url redis:6379
             }
-            otter
             api {
                 souin
             }

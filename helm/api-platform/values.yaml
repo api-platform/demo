@@ -37,10 +37,11 @@ php:
         key {
             headers Accept
         }
+        # Redis only, shared by the php pods: an in-memory storer (e.g. Otter) would be read first, and a
+        # purge only reaches the storers of the pod handling it, so the other pods would serve stale responses
         redis {
             url {{ include "api-platform.fullname" . }}-redis:6379
         }
-        otter
         api {
             souin
         }
