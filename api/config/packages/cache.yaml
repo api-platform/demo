@@ -19,3 +19,13 @@ cache:
         # MCP sessions, shared across php pods
         cache.mcp_session:
             adapter: cache.adapter.doctrine_dbal
+        # Data of the third-party book sources, shared across php pods
+        cache.book_data:
+            adapter: cache.adapter.redis
+            provider: app.redis
+
+when@test:
+    cache:
+        pools:
+            cache.book_data:
+                adapter: cache.adapter.array

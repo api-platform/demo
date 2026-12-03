@@ -45,6 +45,9 @@ COPY --link . .
 
 # https://nextjs.org/docs/app/building-your-application/configuring/environment-variables#bundling-environment-variables-for-the-browser
 ARG NEXT_PUBLIC_OIDC_SERVER_URL
+# Unique per build (the git SHA in CD): Next.js appends it to the asset URLs, so that browsers do not keep
+# assets of a previous deployment, and reloads the page when the client and the server deployments differ
+ARG NEXT_DEPLOYMENT_ID
 
 RUN	pnpm install --frozen-lockfile --offline && \
 	pnpm run build

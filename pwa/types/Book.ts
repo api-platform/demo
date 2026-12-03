@@ -1,5 +1,4 @@
 import { type Item } from "./item";
-import { type Thumbnails } from "./Thumbnails";
 
 export class Book implements Item {
   public "@id"?: string;
@@ -14,9 +13,9 @@ export class Book implements Item {
     _id?: string,
     public id?: string,
     public slug?: string,
-    public images?: Thumbnails,
+    public image?: string,
     public description?: string,
-    public publicationDate?: string,
+    public datePublished?: string,
   ) {
     this["@id"] = _id;
   }

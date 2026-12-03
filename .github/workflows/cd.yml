@@ -75,6 +75,9 @@ jobs:
         name: Generate NEXT_PUBLIC_OIDC_SERVER_URL
         run: echo "NEXT_PUBLIC_OIDC_SERVER_URL=https://${{ steps.set-github-outputs.outputs.url }}/oidc/realms/demo" >> $GITHUB_ENV
       -
+        name: Generate NEXT_DEPLOYMENT_ID
+        run: echo "NEXT_DEPLOYMENT_ID=${{ github.sha }}" >> $GITHUB_ENV
+      -
         name: Build Docker images
         uses: docker/bake-action@v7
         with:

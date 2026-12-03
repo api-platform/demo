@@ -93,6 +93,28 @@
                         "url": "https:\/\/schema.org\/aggregateRating"
                     },
                     "type": "number"
+                },
+                "image": {
+                    "description": "The cover of the book, read from its third-party source",
+                    "externalDocs": {
+                        "url": "https:\/\/schema.org\/image"
+                    },
+                    "type": "string",
+                    "format": "uri"
+                },
+                "description": {
+                    "description": "A description of the book, read from its third-party source",
+                    "externalDocs": {
+                        "url": "https:\/\/schema.org\/description"
+                    },
+                    "type": "string"
+                },
+                "datePublished": {
+                    "description": "The publication date of the book, read from its third-party source",
+                    "externalDocs": {
+                        "url": "https:\/\/schema.org\/datePublished"
+                    },
+                    "type": "string"
                 }
             },
             "required": [

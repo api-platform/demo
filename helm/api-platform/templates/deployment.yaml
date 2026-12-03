@@ -100,6 +100,11 @@ spec:
                 configMapKeyRef:
                   name: {{ include "api-platform.fullname" . }}
                   key: caddy-global-options
+            - name: REDIS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "api-platform.fullname" . }}
+                  key: php-redis-url
             - name: MERCURE_URL
               valueFrom:
                 configMapKeyRef:

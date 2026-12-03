@@ -4,11 +4,16 @@ declare(strict_types=1);
 
 namespace App\BookRepository;
 
-use App\Entity\Book;
+use Ackintosh\Ganesha\Exception\RejectedException;
+use App\BookRepository\Exception\BookDataUnavailableException;
+use Symfony\Contracts\HttpClient\Exception\DecodingExceptionInterface;
+use Symfony\Contracts\HttpClient\Exception\TransportExceptionInterface;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 final readonly class OpenLibraryBookRepository implements RestrictedBookRepositoryInterface
 {
+    private const string BASE_URL = 'https://openlibrary.org';
+
     public function __construct(
         private HttpClientInterface $openLibraryClient,
     ) {
@@ -16,31 +21,87 @@ final readonly class OpenLibraryBookRepository implements RestrictedBookReposito
 
     public function supports(string $url): bool
     {
-        return str_starts_with($url, 'https://openlibrary.org');
+        return str_starts_with($url, self::BASE_URL . '/');
     }
 
-    public function find(string $url): ?Book
+    public function find(string $url): ?BookData
     {
-        $options = ['headers' => ['Accept' => 'application/json']];
-        $response = $this->openLibraryClient->request('GET', $url, $options);
-        if (200 !== $response->getStatusCode()) {
+        $edition = $this->get($url);
+        if (null === $edition) {
             return null;
         }
 
-        $book = new Book();
-
-        $data = $response->toArray();
-        $book->title = $data['title'];
-
-        $book->author = null;
-        if (isset($data['authors'][0]['key'])) {
-            $authorResponse = $this->openLibraryClient->request('GET', $data['authors'][0]['key'] . '.json', $options);
-            $author = $authorResponse->toArray();
-            if (isset($author['name'])) {
-                $book->author = $author['name'];
-            }
+        $author = null;
+        if (isset($edition['authors'][0]['key'])) {
+            $author = $this->get(self::BASE_URL . $edition['authors'][0]['key'] . '.json')['name'] ?? null;
         }
 
-        return $book;
+        $image = $this->getCover($edition);
+        $description = $this->getDescription($edition);
+
+        // the edition often lacks the description or the cover, which are then set on the work
+        if ((null === $image || null === $description) && isset($edition['works'][0]['key'])) {
+            $work = $this->get(self::BASE_URL . $edition['works'][0]['key'] . '.json') ?? [];
+            $image ??= $this->getCover($work);
+            $description ??= $this->getDescription($work);
+        }
+
+        return new BookData(
+            url: $url,
+            title: $edition['title'],
+            author: $author,
+            image: $image,
+            description: $description,
+            datePublished: $edition['publish_date'] ?? null,
+        );
+    }
+
+    /**
+     * The requests use absolute URLs: the circuit breaker names its service after the host of the URL,
+     * before the scoped client resolves its base URI.
+     *
+     * @return array<string, mixed>|null null if the resource does not exist
+     */
+    private function get(string $url): ?array
+    {
+        try {
+            $response = $this->openLibraryClient->request('GET', $url, ['headers' => ['Accept' => 'application/json']]);
+            $statusCode = $response->getStatusCode();
+            if (429 === $statusCode || $statusCode >= 500) {
+                throw new BookDataUnavailableException($url);
+            }
+
+            return 200 === $statusCode ? $response->toArray() : null;
+        } catch (TransportExceptionInterface|DecodingExceptionInterface|RejectedException $e) {
+            throw new BookDataUnavailableException($url, $e);
+        }
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function getCover(array $data): ?string
+    {
+        // Open Library uses negative identifiers for missing covers
+        $cover = array_find($data['covers'] ?? [], static fn (mixed $id): bool => \is_int($id) && $id > 0);
+
+        return null === $cover ? null : \sprintf('https://covers.openlibrary.org/b/id/%d-L.jpg', $cover);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private function getDescription(array $data): ?string
+    {
+        $description = $data['description'] ?? null;
+        if (\is_array($description)) {
+            $description = $description['value'] ?? null;
+        }
+
+        if (!\is_string($description)) {
+            return null;
+        }
+
+        return '' === ($description = trim(strip_tags($description))) ? null : $description;
     }
 }

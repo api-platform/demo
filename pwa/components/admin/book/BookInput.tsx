@@ -5,10 +5,9 @@ import {TextInput, type TextInputProps, useInput} from "react-admin";
 import {useQuery} from "@tanstack/react-query";
 import {useWatch} from "react-hook-form";
 
-import {Search as OpenLibrarySearch} from "../../../types/OpenLibrary/Search";
-import {SearchDoc as OpenLibrarySearchDoc} from "../../../types/OpenLibrary/SearchDoc";
-import {Search as GutendexSearch} from "../../../types/Gutendex/Search";
-import {SearchDoc as GutendexSearchDoc} from "../../../types/Gutendex/SearchDoc";
+import {fetchApi, type FetchResponse} from "../../../utils/dataAccess";
+import {type PagedCollection} from "../../../types/collection";
+import {useAccessToken} from "../../../hooks/useAuth";
 
 interface Result {
   title: string;
@@ -16,95 +15,36 @@ interface Result {
   value: string;
 }
 
+interface BookReference {
+  book: string;
+  title: string;
+  author?: string;
+}
+
 interface BookInputProps extends Omit<TextInputProps, "source"> {
   title?: string;
   author?: string;
 }
 
-const fetchOpenLibrarySearch = async (
+const fetchBookReferences = async (
   query: string,
+  accessToken: string | null,
   signal?: AbortSignal | undefined
 ): Promise<Array<Result>> => {
   try {
-    const response = await fetch(
-      `https://openlibrary.org/search.json?q=${query.replace(
-        / - /,
-        " "
-      )}&limit=10`,
-      {
-        signal,
-        method: "GET",
-        next: { revalidate: 3600 },
-      }
+    const response: FetchResponse<PagedCollection<BookReference>> | undefined = await fetchApi(
+      `/admin/book_references?search=${encodeURIComponent(query.replace(/ - /, " "))}`,
+      { signal },
+      accessToken
     );
-    const results: OpenLibrarySearch = await response.json();
 
-    return results.docs
-      .filter((result: OpenLibrarySearchDoc) => {
-        return (
-          typeof result.title !== "undefined" &&
-          typeof result.author_name !== "undefined" &&
-          result.author_name.length > 0 &&
-          typeof result.seed !== "undefined" &&
-          result.seed.length > 0 &&
-          result.seed.filter((seed) => seed.match(/^\/books\/OL\d{7}M/))
-            .length > 0
-        );
-      })
-      .map(({ title, author_name, seed }): Result => {
-        return {
-          // @ts-expect-error Ignore Eslint error
-          title,
-          // @ts-expect-error Ignore Eslint error
-          author: author_name[0],
-          value: `https://openlibrary.org${
-            seed?.filter((seed) => seed.match(/^\/books\/OL\d{7}M/))[0]
-          }.json`,
-        };
-      });
-  } catch (error) {
-    console.error(error);
-
-    return Promise.resolve([]);
-  }
-};
-
-const fetchGutendexSearch = async (
-  query: string,
-  signal?: AbortSignal | undefined
-): Promise<Array<Result>> => {
-  try {
-    const response = await fetch(
-      `https://gutendex.com/books?search=${query.replace(
-        / - /,
-        " "
-      )}`,
-      {
-        signal,
-        method: "GET",
-        next: { revalidate: 3600 },
-      }
-    );
-    const results: GutendexSearch = await response.json();
-
-    return results.results
-      .filter((result: GutendexSearchDoc) => {
-        return (
-          typeof result.id !== "undefined" &&
-          typeof result.title !== "undefined" &&
-          typeof result.authors !== "undefined" &&
-          result.authors.length > 0
-        );
-      })
-      .map(({ id, title, authors }): Result => {
-        return {
-          // @ts-expect-error Ignore Eslint error
-          title,
-          // @ts-expect-error Ignore Eslint error
-          author: authors[0].name,
-          value: `https://gutendex.com/books/${id}.json`,
-        };
-      });
+    return (response?.data["member"] ?? [])
+      .filter(({ author }) => !!author)
+      .map(({ book, title, author }): Result => ({
+        title,
+        author: author as string,
+        value: book,
+      }));
   } catch (error) {
     console.error(error);
 
@@ -119,6 +59,7 @@ export const BookInput = (props: BookInputProps) => {
   const title = useWatch({ name: "title" });
   const author = useWatch({ name: "author" });
   const controller = useRef<AbortController | undefined>(undefined);
+  const { accessToken } = useAccessToken();
   const [searchQuery, setSearchQuery] = useState<string>("");
   const [value, setValue] = useState<Result | null | undefined>(
     !!title && !!author && !!field.value
@@ -133,12 +74,13 @@ export const BookInput = (props: BookInputProps) => {
       }
       controller.current = new AbortController();
 
-      return await fetchGutendexSearch(
+      return await fetchBookReferences(
         searchQuery,
+        accessToken,
         controller.current.signal
       );
     },
-    enabled: !!searchQuery,
+    enabled: !!searchQuery && !!accessToken,
   });
   const onInputChange = useMemo(
     () =>

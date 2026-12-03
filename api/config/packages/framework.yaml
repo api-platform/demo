@@ -22,10 +22,20 @@ framework:
             # use scoped client to ease mock on functional tests
             security.authorization.client:
                 base_uri: '%env(OIDC_SERVER_URL_INTERNAL)%/'
+            # Open Library is often slow, hence the long timeouts. Its rate limit is 1 request per second
+            # for anonymous clients, and 3 for clients identified by a User-Agent with a contact.
             open_library.client:
                 base_uri: 'https://openlibrary.org/'
+                timeout: 15
+                max_duration: 15
+                headers:
+                    User-Agent: 'API Platform Demo (https://github.com/api-platform/demo)'
             gutendex.client:
                 base_uri: 'https://gutendex.com/'
+                timeout: 15
+                max_duration: 15
+                headers:
+                    User-Agent: 'API Platform Demo (https://github.com/api-platform/demo)'
 
 when@test:
     framework:

@@ -5,6 +5,8 @@
         "php": ">=8.5",
         "ext-ctype": "*",
         "ext-iconv": "*",
+        "ext-redis": "*",
+        "ackintosh/ganesha": "^4.0",
         "api-platform/doctrine-orm": "^5.0.10",
         "api-platform/graphql": "^5.0.10",
         "api-platform/mcp": "^5.0.10",

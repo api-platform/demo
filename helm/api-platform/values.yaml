@@ -109,12 +109,20 @@ redis:
     repository: "docker.io/redis"
     tag: "8-alpine"
     pullPolicy: IfNotPresent
+  # Below the memory limit: the fork of the AOF rewrites and RDB snapshots needs some room
+  maxmemory: 160mb
+  # Keeps the cache and the circuit breaker state across the restarts of the pod
+  persistence:
+    enabled: true
+    # The default storage class of the cluster when empty
+    storageClass: ""
+    size: 1Gi
   resources:
     requests:
       memory: 50Mi
       cpu: 1m
     limits:
-      memory: 128Mi
+      memory: 256Mi
 
 keycloak:
   enabled: true

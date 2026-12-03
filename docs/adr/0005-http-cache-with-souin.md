@@ -21,6 +21,11 @@ We chose **Souin** because it integrates natively with the existing FrankenPHP/C
 
 For storage, we use a **two-tier architecture: Otter (L1) + Redis (L2)**. Otter is an in-memory cache local to each process, providing the fastest possible read path. Redis is a shared, persistent store that serves two purposes: distributing the cache across multiple pods in a Kubernetes deployment, and surviving process restarts so the cache is not lost on every deploy. This combination demonstrates a production-ready pattern for distributed projects, which is a key goal of the demo application.
 
+Redis is also used by the API (data of the third-party book sources and circuit breaker state) and by the PWA
+(optimized images), each in its own database (Souin uses the database 0). In Kubernetes, Redis persists its data on a
+volume, so that the caches survive the restarts of its pod (cf.
+[Linked Data Enrichment and Circuit Breaker](0007-linked-data-enrichment-and-circuit-breaker.md)).
+
 The cache is compiled into all images (dev and prod) but **only activated in production** via environment variables. This keeps the developer experience unchanged while ensuring the production setup is always tested with the same binary.
 
 The cache **only covers API responses** served by PHP: the `cache` handler sits after the Keycloak and Next.js `reverse_proxy` directives in the Caddyfile. In production, Souin served proxied Next.js responses (HTML pages and `/_next/static` chunks) from Otter and Redis with empty or truncated bodies. Next.js marks its chunks `immutable` for a year, so Cloudflare cached a truncated Turbopack runtime chunk, which broke every page of the PWA. The PWA has its own caching (immutable hashed assets cached by the CDN), and the invalidation through surrogate keys only applies to API resources.

@@ -65,6 +65,7 @@ RUN set -eux; \
 		bcmath \
 		intl \
 		opcache \
+		redis \
 		zip \
 	;
 

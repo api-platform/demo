@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Validator;
 
+use App\BookRepository\BookData;
 use App\BookRepository\BookRepositoryInterface;
 use Symfony\Component\Validator\Constraint;
 use Symfony\Component\Validator\ConstraintValidator;
@@ -29,7 +30,8 @@ final class BookUrlValidator extends ConstraintValidator
             return;
         }
 
-        if (!$this->bookRepository->find($value) instanceof \App\Entity\Book) {
+        // an unavailable source throws a BookDataUnavailableException: 503 instead of a misleading violation
+        if (!$this->bookRepository->find($value) instanceof BookData) {
             $this->context->buildViolation($constraint->message)->addViolation();
         }
     }

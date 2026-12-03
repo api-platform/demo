@@ -13,6 +13,9 @@ parameters:
     env(OIDC_API_CLIENT_UUID): '707c6a44-2555-4d62-aaf9-34a580024f89'
     # Audience of the access tokens issued to MCP clients (see the "api-platform-mcp-audience" Keycloak client scope)
     env(OIDC_MCP_AUD): 'api-platform-mcp'
+    # Redis database 0 belongs to Souin, database 2 to the PWA. Without short timeouts, an unreachable
+    # Redis would hang every request (30 seconds to connect and no read timeout by default).
+    env(REDIS_URL): 'redis://redis:6379/1?timeout=1&read_timeout=1'
 
 services:
     # default configuration for services in *this* file
@@ -28,7 +31,38 @@ services:
     # add more service definitions when explicit configuration is needed
     # please note that last definitions always *replace* previous ones
 
+    # Shared by the cache of the book data and the circuit breaker
+    app.redis:
+        class: Redis
+        factory: ['Symfony\Component\Cache\Adapter\RedisAdapter', 'createConnection']
+        arguments: ['%env(REDIS_URL)%', { lazy: true }]
+
+    Ackintosh\Ganesha:
+        factory: ['App\CircuitBreaker\GaneshaFactory', 'create']
+        arguments: ['@app.redis', '@logger']
+
+    # Transport errors already count as failures
+    Ackintosh\Ganesha\HttpClient\RestFailureDetector:
+        arguments: [[429, 500, 502, 503, 504]]
+
+    # Circuit breakers of the third-party book sources. The negative priority keeps the test mocks
+    # (decorators with the default priority) inside, so that the tests go through the circuit breaker.
+    app.open_library.client.circuit_breaker:
+        class: Ackintosh\Ganesha\GaneshaHttpClient
+        decorates: open_library.client
+        decoration_priority: -10
+        arguments: ['@.inner', '@Ackintosh\Ganesha', null, '@Ackintosh\Ganesha\HttpClient\RestFailureDetector']
+
+    app.gutendex.client.circuit_breaker:
+        class: Ackintosh\Ganesha\GaneshaHttpClient
+        decorates: gutendex.client
+        decoration_priority: -10
+        arguments: ['@.inner', '@Ackintosh\Ganesha', null, '@Ackintosh\Ganesha\HttpClient\RestFailureDetector']
+
 when@test:
+    parameters:
+        env(REDIS_URL): 'redis://redis:6379/15?timeout=1&read_timeout=1'
+
     services:
         App\Tests\Api\Security\:
             resource: '../tests/Api/Security/'

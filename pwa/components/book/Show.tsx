@@ -3,7 +3,7 @@
 import {type NextPage} from "next";
 import Image from "next/image";
 import Link from "next/link";
-import {useEffect, useState} from "react";
+import {useEffect, useMemo, useState} from "react";
 import {useMutation} from "@tanstack/react-query";
 import Typography from "@mui/material/Typography";
 import Breadcrumbs from "@mui/material/Breadcrumbs";
@@ -14,11 +14,10 @@ import FavoriteIcon from "@mui/icons-material/Favorite";
 import {type Book} from "../../types/Book";
 import {useMercure} from "../../utils/mercure";
 import {List as Reviews} from "../../components/review/List";
-import {useOpenLibraryBook} from "../../utils/book";
+import {normalizeBook} from "../../utils/book";
 import {fetchApi, type FetchResponse} from "../../utils/dataAccess";
 import {type Bookmark} from "../../types/Bookmark";
 import {type PagedCollection} from "../../types/collection";
-import {Loading} from "../common/Loading";
 import {useAccessToken, signInWithKeycloak} from "../../hooks/useAuth";
 
 export interface Props {
@@ -40,8 +39,9 @@ const deleteBookmark = async (id: string, accessToken: string|null) => await fet
 export const Show: NextPage<Props> = ({ data, hubURL }) => {
   const { accessToken, session, isPending } = useAccessToken();
   const [bookmark, setBookmark] = useState<Bookmark | null | undefined>();
-  const { data: book, isLoading } = useOpenLibraryBook(data);
   const item = useMercure(data, hubURL);
+  // memoized: the reviews list refetches whenever the book reference changes
+  const book = useMemo(() => normalizeBook(item), [item]);
 
   const bookmarkMutation = useMutation({
     mutationFn: async (data: BookmarkProps) => {
@@ -93,68 +93,62 @@ export const Show: NextPage<Props> = ({ data, hubURL }) => {
           <Link href="/books" className="hover:underline">
             Books Store
           </Link>
-          <Link href={`/books?author=${item["author"]}`} className="hover:underline">
-            {item["author"]}
+          <Link href={`/books?author=${book["author"]}`} className="hover:underline">
+            {book["author"]}
           </Link>
-          <Typography color="text.primary">{item["title"]}</Typography>
+          <Typography color="text.primary">{book["title"]}</Typography>
         </Breadcrumbs>
       </div>
-      {!!book && !isLoading && (
-        <>
-          <div className="flex">
-            <div className="min-w-[270px] max-w-[300px] w-full mr-10 text-center">
-              {!!book["images"] && (
-                <Image alt={book["title"]} width={300} height={300} src={book["images"]["large"]} priority={true} data-testid="book-cover"/>
-              ) || (
-                <span className="h-40 text-slate-300">No cover</span>
+      <div className="flex">
+        <div className="min-w-[270px] max-w-[300px] w-full mr-10 text-center">
+          {!!book["image"] && (
+            <Image alt={book["title"]} width={300} height={300} src={book["image"]} priority={true} data-testid="book-cover"/>
+          ) || (
+            <span className="h-40 text-slate-300">No cover</span>
+          )}
+        </div>
+        <div className="w-full">
+          <h1 className="font-bold text-2xl text-gray-700">{book["title"]}</h1>
+          <h2>
+            <Link href={`/books?author=${book["author"]}`} className="text-lg hover:underline">
+              {book["author"]}
+            </Link>
+          </h2>
+          <p className="text-gray-600 mt-4" data-testid="book-metadata">
+            <span className="flex">
+              <span>Condition: {book["condition"].replace(/https:\/\/schema\.org\/(.+)Condition$/, "$1")}</span>
+              {!!book["datePublished"] && (
+                <span className="ml-1"> | Published on {book["datePublished"]}</span>
               )}
-            </div>
-            <div className="w-full">
-              <h1 className="font-bold text-2xl text-gray-700">{book["title"]}</h1>
-              <h2>
-                <Link href={`/books?author=${book["author"]}`} className="text-lg hover:underline">
-                  {book["author"]}
-                </Link>
-              </h2>
-              <p className="text-gray-600 mt-4" data-testid="book-metadata">
-                <span className="flex">
-                  <span>Condition: {book["condition"].replace(/https:\/\/schema\.org\/(.+)Condition$/, "$1")}</span>
-                  {!!book["publicationDate"] && (
-                    <span className="ml-1"> | Published on {book["publicationDate"]}</span>
-                  )}
-                </span>
-                <span className="mt-2 flex">
-                  <span>Average rating</span>
-                  <Rating value={book["rating"] ?? 0} readOnly className="ml-2"/>
-                  <Link href="#reviews" className="ml-4 hover:underline">Add a review</Link>
-                </span>
-              </p>
-              <p className="text-justify leading-7 my-8" data-testid="book-description">
-                {book["description"] ?? "This book has no description."}
-              </p>
-              <button className="mt-4 px-10 py-4 font-semibold text-sm bg-cyan-500 text-white rounded-full shadow-xs cursor-pointer"
-                      onClick={() => bookmarkMutation.mutate({ book: book["@id"] })} data-testid="bookmark">
-                {!!bookmark && (
-                  <>
-                    <FavoriteIcon className="w-6 h-6 mr-2"/>
-                    Bookmarked
-                  </>
-                ) || (
-                  <>
-                    <FavoriteBorderIcon className="w-6 h-6 mr-2"/>
-                    Bookmark
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-          <div className="w-full border-gray-200 border-t-2 mt-8 pt-8" id="reviews">
-            <Reviews book={book}/>
-          </div>
-        </>
-      ) || (
-        <Loading/>
-      )}
+            </span>
+            <span className="mt-2 flex">
+              <span>Average rating</span>
+              <Rating value={book["rating"] ?? 0} readOnly className="ml-2"/>
+              <Link href="#reviews" className="ml-4 hover:underline">Add a review</Link>
+            </span>
+          </p>
+          <p className="text-justify leading-7 my-8" data-testid="book-description">
+            {book["description"] ?? "This book has no description."}
+          </p>
+          <button className="mt-4 px-10 py-4 font-semibold text-sm bg-cyan-500 text-white rounded-full shadow-xs cursor-pointer"
+                  onClick={() => bookmarkMutation.mutate({ book: book["@id"] })} data-testid="bookmark">
+            {!!bookmark && (
+              <>
+                <FavoriteIcon className="w-6 h-6 mr-2"/>
+                Bookmarked
+              </>
+            ) || (
+              <>
+                <FavoriteBorderIcon className="w-6 h-6 mr-2"/>
+                Bookmark
+              </>
+            )}
+          </button>
+        </div>
+      </div>
+      <div className="w-full border-gray-200 border-t-2 mt-8 pt-8" id="reviews">
+        <Reviews book={book}/>
+      </div>
     </div>
   );
 };
