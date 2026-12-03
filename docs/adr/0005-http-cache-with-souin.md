@@ -25,6 +25,10 @@ A two-tier architecture with an in-memory cache local to each process (Otter, L1
 
 The fixtures are loaded from a pod without Caddy (deployment hook and nightly cronjob), where the API Platform purger cannot reach the Souin API. Since the fixtures replace every resource, the Redis database of Souin is flushed once they are loaded.
 
+API Platform only purges the IRI of the first resource of an updated or removed item (e.g. `/admin/books/{id}`), so the other IRIs of the item (e.g. `/books/{id}`) are purged by an additional Doctrine listener.
+
+The responses to authenticated requests (`Authorization` header) are private: the cache would keep a response per token (`Vary: Authorization`), with the token in its key, persisted in Redis.
+
 Redis is also used by the API (data of the third-party book sources and circuit breaker state) and by the PWA
 (optimized images), each in its own database (Souin uses the database 0). In Kubernetes, Redis persists its data on a
 volume, so that the caches survive the restarts of its pod (cf.
