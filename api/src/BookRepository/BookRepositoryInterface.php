@@ -4,9 +4,14 @@ declare(strict_types=1);
 
 namespace App\BookRepository;
 
-use App\Entity\Book;
+use App\BookRepository\Exception\BookDataUnavailableException;
 
 interface BookRepositoryInterface
 {
-    public function find(string $url): ?Book;
+    /**
+     * @return BookData|null null if the book does not exist
+     *
+     * @throws BookDataUnavailableException
+     */
+    public function find(string $url): ?BookData;
 }

@@ -44,8 +44,6 @@ export class BookPage extends AbstractPage {
   }
 
   public async gotoList(filters: URLSearchParams | undefined = undefined) {
-    await this.registerMock();
-
     await this.page.goto(`/books${filters && filters.size > 0 ? `?${filters.toString()}` : ""}`);
     await this.page.waitForURL(/\/books/);
     await this.waitForDefaultBookToBeLoaded();

@@ -6,6 +6,7 @@ namespace App\Tests\State\Processor;
 
 use ApiPlatform\Metadata\Operation;
 use ApiPlatform\State\ProcessorInterface;
+use App\BookRepository\BookData;
 use App\BookRepository\BookRepositoryInterface;
 use App\Entity\Book;
 use App\State\Processor\BookPersistProcessor;
@@ -63,7 +64,8 @@ final class BookPersistProcessorTest extends TestCase
         $this->bookRepositoryMock
             ->expects($this->once())
             ->method('find')
-            ->willReturn($expectedData)
+            ->with('https://openlibrary.org/books/OL2055137M.json')
+            ->willReturn(new BookData('https://openlibrary.org/books/OL2055137M.json', 'Foundation', 'Dan Simmons'))
         ;
         $this->persistProcessorMock
             ->expects($this->once())

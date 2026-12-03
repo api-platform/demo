@@ -22,10 +22,14 @@ services:
             key {
                 headers Accept
             }
+            # Above the longest enrichment of a request (4 s of budget, then up to 15 s for a book): the API answers
+            timeout {
+                backend 30s
+            }
+            # Redis only, shared by the php instances: see helm/api-platform/values.yaml
             redis {
                 url redis:6379
             }
-            otter
             api {
                 souin
             }
@@ -40,6 +44,7 @@ services:
       args:
         # https://nextjs.org/docs/app/building-your-application/configuring/environment-variables#bundling-environment-variables-for-the-browser
         NEXT_PUBLIC_OIDC_SERVER_URL: ${NEXT_PUBLIC_OIDC_SERVER_URL}
+        NEXT_DEPLOYMENT_ID: ${NEXT_DEPLOYMENT_ID:-}
     environment:
       BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET}
     healthcheck:

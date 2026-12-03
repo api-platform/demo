@@ -210,6 +210,33 @@ class Book
     #[Groups(groups: ['Book:read', 'Book:read:admin', 'Bookmark:read'])]
     public ?int $rating = null;
 
+    /**
+     * The cover of the book, read from its third-party source: never stored (Linked Data).
+     *
+     * @see https://schema.org/image
+     */
+    #[ApiProperty(example: 'https://covers.openlibrary.org/b/id/8303191-L.jpg', types: ['https://schema.org/image'])]
+    #[Groups(groups: ['Book:read', 'Bookmark:read'])]
+    public ?string $image = null;
+
+    /**
+     * A description of the book, read from its third-party source: never stored (Linked Data).
+     *
+     * @see https://schema.org/description
+     */
+    #[ApiProperty(types: ['https://schema.org/description'])]
+    #[Groups(groups: ['Book:read', 'Bookmark:read'])]
+    public ?string $description = null;
+
+    /**
+     * The publication date of the book as written by its third-party source (free text): never stored (Linked Data).
+     *
+     * @see https://schema.org/datePublished
+     */
+    #[ApiProperty(example: '1989', types: ['https://schema.org/datePublished'])]
+    #[Groups(groups: ['Book:read', 'Bookmark:read'])]
+    public ?string $datePublished = null;
+
     public function __construct()
     {
         $this->reviews = new ArrayCollection();

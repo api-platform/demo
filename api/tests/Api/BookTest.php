@@ -9,6 +9,7 @@ use ApiPlatform\Test\Client;
 use App\DataFixtures\Factory\BookFactory;
 use App\DataFixtures\Factory\ReviewFactory;
 use App\Enum\BookCondition;
+use App\Tests\Api\Mock\OpenLibraryMock;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
 use Symfony\Component\HttpFoundation\Response;
@@ -138,6 +139,39 @@ final class BookTest extends ApiTestCase
             'reviews' => '/books/' . $book->getId() . '/reviews',
             'rating' => 3,
         ]);
+        self::assertMatchesJsonSchema(file_get_contents(__DIR__ . '/schemas/Book/item.json'));
+    }
+
+    #[Test]
+    public function asAnonymousICanGetABookWithTheDataOfItsSource(): void
+    {
+        $book = BookFactory::createOne(['book' => 'https://openlibrary.org/books/OL2055137M.json']);
+
+        $this->client->request('GET', '/books/' . $book->getId());
+
+        self::assertResponseIsSuccessful();
+        self::assertJsonContains([
+            '@id' => '/books/' . $book->getId(),
+            // the negative identifier of a missing cover is skipped
+            'image' => 'https://covers.openlibrary.org/b/id/8303191-L.jpg',
+            // the edition has no description, it is read from the work
+            'description' => 'On the world called Hyperion, beyond the reach of galactic law, waits a creature called the Shrike.',
+            'datePublished' => '1990',
+        ]);
+        self::assertMatchesJsonSchema(file_get_contents(__DIR__ . '/schemas/Book/item.json'));
+    }
+
+    #[Test]
+    public function asAnonymousICanGetABookWhoseSourceIsUnavailable(): void
+    {
+        $book = BookFactory::createOne(['book' => OpenLibraryMock::UNAVAILABLE_URL]);
+
+        $response = $this->client->request('GET', '/books/' . $book->getId());
+
+        self::assertResponseIsSuccessful();
+        self::assertArrayNotHasKey('image', $response->toArray());
+        self::assertArrayNotHasKey('description', $response->toArray());
+        self::assertArrayNotHasKey('datePublished', $response->toArray());
         self::assertMatchesJsonSchema(file_get_contents(__DIR__ . '/schemas/Book/item.json'));
     }
 }

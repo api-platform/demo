@@ -34,8 +34,25 @@ const server = https.createServer(
 
     // Handle gutendex search: /books?search=... -> always return search/Asimov.json
     // (MUI Autocomplete triggers additional searches with the full selected label)
-    if (host === "gutendex.com" && url.pathname === "/books" && url.searchParams.has("search")) {
+    if (host === "gutendex.com" && ["/books", "/books/"].includes(url.pathname) && url.searchParams.has("search")) {
       filePath = path.join(MOCKS_DIR, host, "search", "Asimov.json");
+    }
+
+    // The API fetches every book of the fixtures: serve the default edition, work and author for unknown ones
+    if (!fs.existsSync(filePath) && host === "openlibrary.org") {
+      const fallback = {
+        books: "books/OL2055137M.json",
+        works: "works/OL1963268W.json",
+        authors: "authors/OL235668A.json",
+      }[url.pathname.split("/")[1]];
+      if (fallback) {
+        filePath = path.join(MOCKS_DIR, host, fallback);
+      }
+    }
+
+    // Serve the same cover whatever the requested size (S, M or L)
+    if (!fs.existsSync(filePath) && host === "covers.openlibrary.org" && url.pathname.startsWith("/b/id/")) {
+      filePath = path.join(MOCKS_DIR, host, "b", "id", "4066031-M.jpg");
     }
 
     if (fs.existsSync(filePath)) {

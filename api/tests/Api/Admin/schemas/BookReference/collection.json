@@ -1,0 +1,97 @@
+{
+    "$schema": "https:\/\/json-schema.org\/draft-07\/schema#",
+    "type": "object",
+    "additionalProperties": false,
+    "definitions": {
+        "BookReference:jsonld": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+                "@type": {
+                    "readOnly": true,
+                    "type": "string",
+                    "pattern": "^https://schema.org/Book$"
+                },
+                "@id": {
+                    "readOnly": true,
+                    "type": "string",
+                    "pattern": "^/.well-known/genid/.+$"
+                },
+                "book": {
+                    "description": "The IRI of the book",
+                    "externalDocs": {
+                        "url": "https:\/\/schema.org\/itemOffered"
+                    },
+                    "type": "string",
+                    "format": "uri"
+                },
+                "title": {
+                    "description": "The title of the book",
+                    "externalDocs": {
+                        "url": "https:\/\/schema.org\/name"
+                    },
+                    "type": "string"
+                },
+                "author": {
+                    "description": "The author of the book",
+                    "externalDocs": {
+                        "url": "https:\/\/schema.org\/author"
+                    },
+                    "type": "string"
+                }
+            },
+            "required": [
+                "@type",
+                "@id",
+                "book",
+                "title"
+            ]
+        }
+    },
+    "properties": {
+        "@context": {
+            "readOnly": true,
+            "type": "string",
+            "pattern": "^/contexts/BookReference$"
+        },
+        "@type": {
+            "readOnly": true,
+            "type": "string",
+            "pattern": "^Collection$"
+        },
+        "@id": {
+            "readOnly": true,
+            "type": "string",
+            "pattern": "^/admin/book_references$"
+        },
+        "member": {
+            "type": "array",
+            "items": {
+                "$ref": "#\/definitions\/BookReference:jsonld"
+            }
+        },
+        "totalItems": {
+            "type": "integer",
+            "minimum": 0
+        },
+        "view": {
+            "type": "object",
+            "properties": {
+                "@id": {
+                    "type": "string",
+                    "format": "iri-reference"
+                },
+                "@type": {
+                    "type": "string"
+                }
+            }
+        }
+    },
+    "required": [
+        "@context",
+        "@type",
+        "@id",
+        "member",
+        "totalItems"
+    ]
+}

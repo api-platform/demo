@@ -36,6 +36,11 @@ spec:
           env:
             - name: NEXT_PUBLIC_ENTRYPOINT
               value: http://{{ include "api-platform.fullname" . }}
+            - name: REDIS_URL
+              valueFrom:
+                configMapKeyRef:
+                  name: {{ include "api-platform.fullname" . }}
+                  key: pwa-redis-url
             - name: BETTER_AUTH_URL
               valueFrom:
                 configMapKeyRef:

@@ -109,8 +109,12 @@ jobs:
           echo "namespace=$namespace" >> "$GITHUB_ENV"
           cors="https://$url|http://localhost|https://localhost|http://localhost:3000|https://api-platform.github.io"
           set -o pipefail
+          # --skip-crds: the CRDs are cluster-wide and already installed by the first release. Helm never upgrades
+          # them, but installs them on each new release (e.g. a PR environment), which conflicts with the CRD of a
+          # previous chart version (external-dns). The DNSEndpoint CRD is unused anyway (ingress source only).
           helm upgrade $release ./helm/api-platform -f ./helm/api-platform/values.yaml \
             --install \
+            --skip-crds \
             --create-namespace \
             --debug \
             --wait \

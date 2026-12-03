@@ -8,8 +8,6 @@ interface FiltersProps {
 
 export class BookPage extends AbstractPage {
   public async gotoList() {
-    await this.registerMock();
-
     await this.page.goto("/admin");
     await this.login();
     await this.page.locator(".RaSidebar-fixed").getByText("Books").waitFor({ state: "visible", timeout: 30000 });

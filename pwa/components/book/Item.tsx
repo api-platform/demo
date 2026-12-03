@@ -5,24 +5,21 @@ import Rating from "@mui/material/Rating";
 
 import {type Book} from "../../types/Book";
 import {getItemPath} from "../../utils/dataAccess";
-import {useOpenLibraryBook} from "../../utils/book";
-import {Loading} from "../common/Loading";
+import {normalizeBook} from "../../utils/book";
 
 interface Props {
   book: Book;
 }
 
 export const Item: FunctionComponent<Props> = ({ book }) => {
-  const { data, isLoading } = useOpenLibraryBook(book);
-
-  if (isLoading || !data) return <Loading/>;
+  const data = normalizeBook(book);
 
   return (
     <div className="relative p-4 bg-white hover:drop-shadow-xl border-b border-gray-200 text-center" data-testid="book">
       <div className="h-40 mb-2">
         <Link href={getItemPath(data, "/books/[id]/[slug]")}>
-          {!!data["images"] && (
-            <Image alt={data["title"]} width={100} height={130} src={data["images"]["medium"]}
+          {!!data["image"] && (
+            <Image alt={data["title"]} width={100} height={130} src={data["image"]}
                    className="mx-auto w-auto max-w-[150px] h-auto max-h-[165px]" priority={true}
             />
           ) || (

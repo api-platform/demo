@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\BookRepository;
 
-use App\Entity\Book;
 use Symfony\Component\DependencyInjection\Attribute\AsAlias;
 use Symfony\Component\DependencyInjection\Attribute\AutowireIterator;
 
@@ -18,7 +17,7 @@ final readonly class ChainBookRepository implements BookRepositoryInterface
     ) {
     }
 
-    public function find(string $url): ?Book
+    public function find(string $url): ?BookData
     {
         foreach ($this->repositories as $repository) {
             if ($repository->supports($url)) {

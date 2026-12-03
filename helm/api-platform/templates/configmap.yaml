@@ -16,6 +16,10 @@ data:
   caddy-global-options: {{ tpl .Values.php.caddyGlobalOptions . | quote }}
   caddy-server-cache: {{ .Values.php.caddyServerCache | default "" | quote }}
   cache-invalidation-url: "http://localhost:2019/souin-api/souin"
+  # Redis database 0 belongs to Souin
+  php-http-cache-redis-url: "redis://{{ include "api-platform.fullname" . }}-redis:6379/0?timeout=1&read_timeout=1"
+  php-redis-url: "redis://{{ include "api-platform.fullname" . }}-redis:6379/1?timeout=1&read_timeout=1"
+  pwa-redis-url: "redis://{{ include "api-platform.fullname" . }}-redis:6379/2"
   oidc-server-url: "https://{{ (first .Values.ingress.hosts).host }}/oidc/realms/demo"
   oidc-server-url-internal: "http://{{ include "api-platform.fullname" . }}-keycloak/oidc/realms/demo"
   better-auth-url: "https://{{ (first .Values.ingress.hosts).host }}/api/auth"

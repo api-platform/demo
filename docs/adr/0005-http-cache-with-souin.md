@@ -19,7 +19,20 @@ The demo application exposes public HTTP cache headers (`Cache-Control: public`)
 
 We chose **Souin** because it integrates natively with the existing FrankenPHP/Caddy stack — no extra service to manage, no network hop, and built-in support in API Platform via `api_platform.http_cache.purger.souin`. This makes the demo a realistic showcase of HTTP caching with automatic invalidation.
 
-For storage, we use a **two-tier architecture: Otter (L1) + Redis (L2)**. Otter is an in-memory cache local to each process, providing the fastest possible read path. Redis is a shared, persistent store that serves two purposes: distributing the cache across multiple pods in a Kubernetes deployment, and surviving process restarts so the cache is not lost on every deploy. This combination demonstrates a production-ready pattern for distributed projects, which is a key goal of the demo application.
+For storage, we use **Redis only**: a shared, persistent store that serves two purposes: distributing the cache across multiple pods in a Kubernetes deployment, and surviving process restarts so the cache is not lost on every deploy. This demonstrates a production-ready pattern for distributed projects, which is a key goal of the demo application.
+
+A two-tier architecture with an in-memory cache local to each process (Otter, L1) in front of Redis (L2) was used first, but it cannot be invalidated across pods: Souin reads the in-memory storer first, and a purge only reaches the storers of the pod handling it (through its local Caddy admin API). After a book update, the other pods served the stale response until it expired.
+
+The fixtures are loaded from a pod without Caddy (deployment hook and nightly cronjob), where the API Platform purger cannot reach the Souin API. Since the fixtures replace every resource, the purge listeners are removed while loading them, and the Redis database of Souin is flushed once they are loaded.
+
+API Platform only purges the IRI of the first resource of an updated or removed item (e.g. `/admin/books/{id}`), so the other IRIs of the item (e.g. `/books/{id}`) are purged by an additional Doctrine listener.
+
+The responses to authenticated requests (`Authorization` header) are private: the cache would keep a response per token (`Vary: Authorization`), with the token in its key, persisted in Redis.
+
+Redis is also used by the API (data of the third-party book sources and circuit breaker state) and by the PWA
+(optimized images), each in its own database (Souin uses the database 0). In Kubernetes, Redis persists its data on a
+volume, so that the caches survive the restarts of its pod (cf.
+[Linked Data Enrichment and Circuit Breaker](0007-linked-data-enrichment-and-circuit-breaker.md)).
 
 The cache is compiled into all images (dev and prod) but **only activated in production** via environment variables. This keeps the developer experience unchanged while ensuring the production setup is always tested with the same binary.
 

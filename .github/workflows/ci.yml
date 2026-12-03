@@ -188,7 +188,8 @@ jobs:
           docker compose exec php composer update "api-platform/*"
       -
         name: Load Fixtures
-        run: docker compose run --rm php bin/console doctrine:fixtures:load --no-interaction
+        # In the container which trusts the mock server certificate: the fixtures warm the book data cache up
+        run: docker compose exec -T php bin/console doctrine:fixtures:load --no-interaction
       -
         name: Run Playwright
         run: docker run --network host -w /app -v ./e2e:/app --rm --ipc=host mcr.microsoft.com/playwright:v1.65.2-noble /bin/sh -c 'npm i; npx playwright test --grep ${{ matrix.annotation }};'
