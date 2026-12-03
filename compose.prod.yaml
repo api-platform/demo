@@ -22,6 +22,10 @@ services:
             key {
                 headers Accept
             }
+            # Above the timeout of the clients of the book data sources (15 s), so that the API answers a 503
+            timeout {
+                backend 20s
+            }
             # Redis only, shared by the php instances: see helm/api-platform/values.yaml
             redis {
                 url redis:6379

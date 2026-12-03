@@ -44,6 +44,16 @@ final class CachedBookRepositoryTest extends TestCase
     }
 
     #[Test]
+    public function itTellsWhetherABookIsCached(): void
+    {
+        $this->decoratedMock->expects($this->never())->method('find');
+
+        self::assertFalse($this->repository->isCached(self::URL));
+        $this->repository->warm(new BookData(self::URL, 'Hyperion'));
+        self::assertTrue($this->repository->isCached(self::URL));
+    }
+
+    #[Test]
     public function itCachesAnUnknownBook(): void
     {
         $this->decoratedMock->expects($this->once())->method('find')->willReturn(null);

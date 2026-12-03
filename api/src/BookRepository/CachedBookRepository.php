@@ -48,6 +48,11 @@ final readonly class CachedBookRepository implements BookRepositoryInterface
         return $this->save($item, $this->decorated->find($url));
     }
 
+    public function isCached(string $url): bool
+    {
+        return $this->getItem($url)->isHit();
+    }
+
     /**
      * Requests the source again once the entry is stale, keeping the stale entry if the source is unavailable.
      *

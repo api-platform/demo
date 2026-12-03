@@ -55,6 +55,12 @@ When a source is unavailable:
 * a **read** is degraded: the book is served without the data of its source;
 * a **write** fails with a **503** error and a `Retry-After` header, instead of a misleading validation error.
 
+A page of books absent from the cache would request the sources book after book, beyond the timeout of the HTTP cache
+(Souin answered 504 errors). A request spends at most **4 seconds** requesting the sources: beyond it, the remaining
+books are only enriched from the cache. An incomplete or degraded response is kept 60 seconds by the HTTP cache instead
+of an hour, so that it is completed soon. The timeout of the HTTP cache (20 seconds) is above the timeout of the clients
+of the sources (15 seconds), so that the API answers a 503 error instead.
+
 The PWA displays the data of the API, and its optimized images are cached in Redis too, shared by the pwa pods.
 
 Redis is **persistent** in Kubernetes (append-only file on a persistent volume): the cache and the circuit breaker
