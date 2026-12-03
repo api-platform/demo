@@ -57,6 +57,9 @@ spec:
           volumeMounts:
             - name: data
               mountPath: /data
+              # The root of a new disk holds "lost+found": the entrypoint of the image then refuses to give
+              # /data to the redis user ("Permission denied" on appendonlydir), but it does on an empty dir
+              subPath: redis
           resources:
             {{- toYaml .Values.redis.resources | nindent 12 }}
       {{- if not .Values.redis.persistence.enabled }}
