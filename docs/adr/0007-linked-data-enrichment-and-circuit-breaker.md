@@ -37,10 +37,11 @@ The API reads the data of the sources and a **normalizer** enriches the public r
 stored in the database.
 
 The data of the sources is cached in **Redis**, shared by the php pods:
-- the reads only request a source on a cache miss, and never wait for a refresh;
-- the entries are refreshed after 30 days (plus a random delay, to spread the refreshes), and a stale entry is kept
+
+* the reads only request a source on a cache miss, and never wait for a refresh;
+* the entries are refreshed after 30 days (plus a random delay, to spread the refreshes), and a stale entry is kept
   while its source is unavailable (stale-if-error);
-- the cache is warmed up when a book appears: on its creation (the validation requests the source), on an admin
+* the cache is warmed up when a book appears: on its creation (the validation requests the source), on an admin
   search (the search results already hold the data), and on the fixtures load. The fixtures load, which runs on each
   deployment and every night, warms up the missing entries and refreshes the stale ones within a time limit, paced to
   stay under the rate limit of Open Library.
@@ -50,8 +51,9 @@ state is stored in Redis too, so that the php pods share it. The circuit of a so
 failed over the last minute (5xx, 429, network errors), and lets a request through after 30 seconds.
 
 When a source is unavailable:
-- a **read** is degraded: the book is served without the data of its source;
-- a **write** fails with a **503** error and a `Retry-After` header, instead of a misleading validation error.
+
+* a **read** is degraded: the book is served without the data of its source;
+* a **write** fails with a **503** error and a `Retry-After` header, instead of a misleading validation error.
 
 The PWA displays the data of the API, and its optimized images are cached in Redis too, shared by the pwa pods.
 
