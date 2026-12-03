@@ -23,7 +23,7 @@ For storage, we use **Redis only**: a shared, persistent store that serves two p
 
 A two-tier architecture with an in-memory cache local to each process (Otter, L1) in front of Redis (L2) was used first, but it cannot be invalidated across pods: Souin reads the in-memory storer first, and a purge only reaches the storers of the pod handling it (through its local Caddy admin API). After a book update, the other pods served the stale response until it expired.
 
-The fixtures are loaded from a pod without Caddy (deployment hook and nightly cronjob), where the API Platform purger cannot reach the Souin API. Since the fixtures replace every resource, the Redis database of Souin is flushed once they are loaded.
+The fixtures are loaded from a pod without Caddy (deployment hook and nightly cronjob), where the API Platform purger cannot reach the Souin API. Since the fixtures replace every resource, the purge listeners are removed while loading them, and the Redis database of Souin is flushed once they are loaded.
 
 API Platform only purges the IRI of the first resource of an updated or removed item (e.g. `/admin/books/{id}`), so the other IRIs of the item (e.g. `/books/{id}`) are purged by an additional Doctrine listener.
 
