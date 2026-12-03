@@ -36,7 +36,7 @@ final readonly class GutendexBookRepository implements RestrictedBookRepositoryI
      */
     public function search(string $query): array
     {
-        $data = $this->get(self::BASE_URL . '/books?' . http_build_query(['search' => $query]));
+        $data = $this->get(self::BASE_URL . '/books/?' . http_build_query(['search' => $query]));
 
         return array_map(
             fn (array $book): BookData => $this->createBookData(\sprintf('%s/books/%d.json', self::BASE_URL, $book['id']), $book),

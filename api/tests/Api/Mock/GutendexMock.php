@@ -24,7 +24,7 @@ final class GutendexMock extends MockHttpClient
 
     private const array RESPONSES = [
         'https://gutendex.com/books/31547.json' => self::BOOK,
-        'https://gutendex.com/books?search=Asimov' => [
+        'https://gutendex.com/books/?search=Asimov' => [
             'count' => 1,
             'next' => null,
             'previous' => null,
