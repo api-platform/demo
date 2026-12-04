@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "48e6b5afa385706823a040f9c0434c2b",
+    "content-hash": "6231ae9fb8b0fe9b9cea7b90727f8af1",
     "packages": [
         {
             "name": "ackintosh/ganesha",
@@ -85,7 +85,7 @@
         },
         {
             "name": "api-platform/doctrine-common",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/doctrine-common.git",
@@ -169,14 +169,14 @@
                 "rest"
             ],
             "support": {
-                "source": "https://github.com/api-platform/doctrine-common/tree/v5.0.10"
+                "source": "https://github.com/api-platform/doctrine-common/tree/v5.0.11"
             },
             "time": "2026-12-02T20:30:52+00:00",
-            "published-time": "2026-12-03T15:31:34+00:00"
+            "published-time": "2026-12-04T18:30:35+00:00"
         },
         {
             "name": "api-platform/doctrine-orm",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/doctrine-orm.git",
@@ -261,14 +261,14 @@
                 "rest"
             ],
             "support": {
-                "source": "https://github.com/api-platform/doctrine-orm/tree/v5.0.10"
+                "source": "https://github.com/api-platform/doctrine-orm/tree/v5.0.11"
             },
             "time": "2026-12-01T10:29:47+00:00",
-            "published-time": "2026-12-03T15:31:28+00:00"
+            "published-time": "2026-12-04T18:30:29+00:00"
         },
         {
             "name": "api-platform/documentation",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/documentation.git",
@@ -325,14 +325,14 @@
             ],
             "description": "API Platform documentation controller.",
             "support": {
-                "source": "https://github.com/api-platform/documentation/tree/v5.0.10"
+                "source": "https://github.com/api-platform/documentation/tree/v5.0.11"
             },
             "time": "2026-09-22T14:19:04+00:00",
-            "published-time": "2026-12-03T15:30:56+00:00"
+            "published-time": "2026-12-04T18:29:52+00:00"
         },
         {
             "name": "api-platform/graphql",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/graphql.git",
@@ -418,14 +418,14 @@
                 "graphql"
             ],
             "support": {
-                "source": "https://github.com/api-platform/graphql/tree/v5.0.10"
+                "source": "https://github.com/api-platform/graphql/tree/v5.0.11"
             },
             "time": "2026-12-01T10:12:23+00:00",
-            "published-time": "2026-12-03T15:30:43+00:00"
+            "published-time": "2026-12-04T18:29:38+00:00"
         },
         {
             "name": "api-platform/http-cache",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/http-cache.git",
@@ -499,14 +499,14 @@
                 "rest"
             ],
             "support": {
-                "source": "https://github.com/api-platform/http-cache/tree/v5.0.10"
+                "source": "https://github.com/api-platform/http-cache/tree/v5.0.11"
             },
             "time": "2026-11-13T11:25:19+00:00",
-            "published-time": "2026-12-03T15:31:42+00:00"
+            "published-time": "2026-12-04T18:30:44+00:00"
         },
         {
             "name": "api-platform/hydra",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/hydra.git",
@@ -587,14 +587,14 @@
                 "rest"
             ],
             "support": {
-                "source": "https://github.com/api-platform/hydra/tree/v5.0.10"
+                "source": "https://github.com/api-platform/hydra/tree/v5.0.11"
             },
             "time": "2026-11-06T08:24:20+00:00",
-            "published-time": "2026-12-03T15:31:54+00:00"
+            "published-time": "2026-12-04T18:30:57+00:00"
         },
         {
             "name": "api-platform/json-schema",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/json-schema.git",
@@ -669,14 +669,14 @@
                 "swagger"
             ],
             "support": {
-                "source": "https://github.com/api-platform/json-schema/tree/v5.0.10"
+                "source": "https://github.com/api-platform/json-schema/tree/v5.0.11"
             },
             "time": "2026-12-01T16:25:25+00:00",
-            "published-time": "2026-12-03T15:31:12+00:00"
+            "published-time": "2026-12-04T18:30:12+00:00"
         },
         {
             "name": "api-platform/jsonld",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/jsonld.git",
@@ -750,14 +750,14 @@
                 "rest"
             ],
             "support": {
-                "source": "https://github.com/api-platform/jsonld/tree/v5.0.10"
+                "source": "https://github.com/api-platform/jsonld/tree/v5.0.11"
             },
             "time": "2026-11-06T08:25:21+00:00",
-            "published-time": "2026-12-03T15:31:08+00:00"
+            "published-time": "2026-12-04T18:30:07+00:00"
         },
         {
             "name": "api-platform/mcp",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/mcp.git",
@@ -836,14 +836,14 @@
             ],
             "support": {
                 "issues": "https://github.com/api-platform/mcp/issues",
-                "source": "https://github.com/api-platform/mcp/tree/v5.0.10"
+                "source": "https://github.com/api-platform/mcp/tree/v5.0.11"
             },
             "time": "2026-11-25T08:54:54+00:00",
-            "published-time": "2026-12-03T15:31:19+00:00"
+            "published-time": "2026-12-04T18:30:19+00:00"
         },
         {
             "name": "api-platform/metadata",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/metadata.git",
@@ -935,14 +935,14 @@
                 "swagger"
             ],
             "support": {
-                "source": "https://github.com/api-platform/metadata/tree/v5.0.10"
+                "source": "https://github.com/api-platform/metadata/tree/v5.0.11"
             },
             "time": "2026-12-01T16:25:34+00:00",
-            "published-time": "2026-12-03T15:31:18+00:00"
+            "published-time": "2026-12-04T18:30:18+00:00"
         },
         {
             "name": "api-platform/openapi",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/openapi.git",
@@ -1027,23 +1027,23 @@
                 "swagger"
             ],
             "support": {
-                "source": "https://github.com/api-platform/openapi/tree/v5.0.10"
+                "source": "https://github.com/api-platform/openapi/tree/v5.0.11"
             },
             "time": "2026-12-01T15:43:53+00:00",
-            "published-time": "2026-12-03T15:31:45+00:00"
+            "published-time": "2026-12-04T18:30:48+00:00"
         },
         {
             "name": "api-platform/serializer",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/serializer.git",
-                "reference": "074ebf4d4d1c568ffa9ae59e56f2f84643d06a55"
+                "reference": "e96bd9a5c4907ee1571a4a2ce3938126a4dc0d0a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/api-platform/serializer/zipball/074ebf4d4d1c568ffa9ae59e56f2f84643d06a55",
-                "reference": "074ebf4d4d1c568ffa9ae59e56f2f84643d06a55",
+                "url": "https://api.github.com/repos/api-platform/serializer/zipball/e96bd9a5c4907ee1571a4a2ce3938126a4dc0d0a",
+                "reference": "e96bd9a5c4907ee1571a4a2ce3938126a4dc0d0a",
                 "shasum": ""
             },
             "require": {
@@ -1052,7 +1052,7 @@
                 "php": ">=8.2",
                 "symfony/property-access": "^7.4 || ^8.0",
                 "symfony/property-info": "^7.4 || ^8.0",
-                "symfony/serializer": "^7.4.9 || ^8.0.9",
+                "symfony/serializer": "^7.4.23 || ^8.1.11",
                 "symfony/validator": "^7.4 || ^8.0"
             },
             "require-dev": {
@@ -1122,14 +1122,14 @@
                 "serializer"
             ],
             "support": {
-                "source": "https://github.com/api-platform/serializer/tree/v5.0.10"
+                "source": "https://github.com/api-platform/serializer/tree/v5.0.11"
             },
-            "time": "2026-11-26T16:14:47+00:00",
-            "published-time": "2026-12-03T15:31:03+00:00"
+            "time": "2026-12-04T18:14:35+00:00",
+            "published-time": "2026-12-04T18:29:59+00:00"
         },
         {
             "name": "api-platform/state",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/state.git",
@@ -1222,14 +1222,14 @@
                 "swagger"
             ],
             "support": {
-                "source": "https://github.com/api-platform/state/tree/v5.0.10"
+                "source": "https://github.com/api-platform/state/tree/v5.0.11"
             },
             "time": "2026-12-02T20:30:52+00:00",
-            "published-time": "2026-12-03T15:30:49+00:00"
+            "published-time": "2026-12-04T18:29:45+00:00"
         },
         {
             "name": "api-platform/symfony",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/symfony.git",
@@ -1360,14 +1360,14 @@
                 "symfony"
             ],
             "support": {
-                "source": "https://github.com/api-platform/symfony/tree/v5.0.10"
+                "source": "https://github.com/api-platform/symfony/tree/v5.0.11"
             },
             "time": "2026-12-02T20:30:52+00:00",
-            "published-time": "2026-12-03T15:31:26+00:00"
+            "published-time": "2026-12-04T18:30:26+00:00"
         },
         {
             "name": "api-platform/validator",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/validator.git",
@@ -1438,10 +1438,10 @@
                 "validator"
             ],
             "support": {
-                "source": "https://github.com/api-platform/validator/tree/v5.0.10"
+                "source": "https://github.com/api-platform/validator/tree/v5.0.11"
             },
             "time": "2026-11-24T15:39:50+00:00",
-            "published-time": "2026-12-03T15:30:46+00:00"
+            "published-time": "2026-12-04T18:29:42+00:00"
         },
         {
             "name": "brick/math",
@@ -10257,16 +10257,16 @@
         },
         {
             "name": "webonyx/graphql-php",
-            "version": "v15.48.0",
+            "version": "v15.52.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/webonyx/graphql-php.git",
-                "reference": "6d6dc18efc8abff77a660dcdf06f749bf1faabca"
+                "reference": "c173db0f9d454b43c400dd82de0f52b285ff8915"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/6d6dc18efc8abff77a660dcdf06f749bf1faabca",
-                "reference": "6d6dc18efc8abff77a660dcdf06f749bf1faabca",
+                "url": "https://api.github.com/repos/webonyx/graphql-php/zipball/c173db0f9d454b43c400dd82de0f52b285ff8915",
+                "reference": "c173db0f9d454b43c400dd82de0f52b285ff8915",
                 "shasum": ""
             },
             "require": {
@@ -10319,7 +10319,7 @@
             ],
             "support": {
                 "issues": "https://github.com/webonyx/graphql-php/issues",
-                "source": "https://github.com/webonyx/graphql-php/tree/v15.48.0"
+                "source": "https://github.com/webonyx/graphql-php/tree/v15.52.1"
             },
             "funding": [
                 {
@@ -10331,8 +10331,8 @@
                     "type": "open_collective"
                 }
             ],
-            "time": "2026-12-03T16:48:39+00:00",
-            "published-time": "2026-12-03T16:48:46+00:00"
+            "time": "2026-12-04T13:47:02+00:00",
+            "published-time": "2026-12-04T13:47:10+00:00"
         },
         {
             "name": "willdurand/negotiation",
@@ -10587,7 +10587,7 @@
     "packages-dev": [
         {
             "name": "api-platform/test",
-            "version": "v5.0.10",
+            "version": "v5.0.11",
             "source": {
                 "type": "git",
                 "url": "https://github.com/api-platform/test.git",
@@ -10658,10 +10658,10 @@
             ],
             "support": {
                 "issues": "https://github.com/api-platform/test/issues",
-                "source": "https://github.com/api-platform/test/tree/v5.0.10"
+                "source": "https://github.com/api-platform/test/tree/v5.0.11"
             },
             "time": "2026-09-22T14:19:04+00:00",
-            "published-time": "2026-12-03T15:30:50+00:00"
+            "published-time": "2026-12-04T18:29:48+00:00"
         },
         {
             "name": "dama/doctrine-test-bundle",
@@ -11501,16 +11501,16 @@
         },
         {
             "name": "phpunit/php-code-coverage",
-            "version": "14.5.2",
+            "version": "14.6.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/php-code-coverage.git",
-                "reference": "2f122b9b48af71ad9b4448368febc26af86534c9"
+                "reference": "49ea4372ef9e87b61f2ce19b22e068ec4ce7cd69"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/2f122b9b48af71ad9b4448368febc26af86534c9",
-                "reference": "2f122b9b48af71ad9b4448368febc26af86534c9",
+                "url": "https://api.github.com/repos/sebastianbergmann/php-code-coverage/zipball/49ea4372ef9e87b61f2ce19b22e068ec4ce7cd69",
+                "reference": "49ea4372ef9e87b61f2ce19b22e068ec4ce7cd69",
                 "shasum": ""
             },
             "require": {
@@ -11518,17 +11518,17 @@
                 "ext-libxml": "*",
                 "ext-mbstring": "*",
                 "ext-xmlwriter": "*",
-                "nikic/php-parser": "^5.9.0",
+                "nikic/php-parser": "^5.10.0",
                 "php": ">=8.4",
                 "phpunit/php-text-template": "^6.0.1",
                 "sebastian/complexity": "^6.0",
                 "sebastian/environment": "^9.3.3",
                 "sebastian/git-state": "^1.1.0",
                 "sebastian/lines-of-code": "^5.0.2",
-                "sebastian/version": "^7.0.1"
+                "sebastian/version": "^7.1.0"
             },
             "require-dev": {
-                "phpunit/phpunit": "^13.4.6"
+                "phpunit/phpunit": "^13.4.8"
             },
             "suggest": {
                 "ext-pcov": "PHP extension that provides line coverage",
@@ -11537,7 +11537,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "14.5.x-dev"
+                    "dev-main": "14.6.x-dev"
                 }
             },
             "autoload": {
@@ -11566,7 +11566,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/php-code-coverage/issues",
                 "security": "https://github.com/sebastianbergmann/php-code-coverage/security/policy",
-                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/14.5.2"
+                "source": "https://github.com/sebastianbergmann/php-code-coverage/tree/14.6.0"
             },
             "funding": [
                 {
@@ -11580,14 +11580,10 @@
                 {
                     "url": "https://thanks.dev/u/gh/sebastianbergmann",
                     "type": "thanks_dev"
-                },
-                {
-                    "url": "https://tidelift.com/funding/github/packagist/phpunit/php-code-coverage",
-                    "type": "tidelift"
                 }
             ],
-            "time": "2026-11-09T05:24:08+00:00",
-            "published-time": "2026-11-09T05:25:09+00:00"
+            "time": "2026-12-04T04:04:35+00:00",
+            "published-time": "2026-12-04T04:04:58+00:00"
         },
         {
             "name": "phpunit/php-file-iterator",
@@ -11888,16 +11884,16 @@
         },
         {
             "name": "phpunit/phpunit",
-            "version": "13.4.8",
+            "version": "13.5.1",
             "source": {
                 "type": "git",
                 "url": "https://github.com/sebastianbergmann/phpunit.git",
-                "reference": "291e66a76eb39f2fb8f880d38edc30dbd7acd9a2"
+                "reference": "ede8276846c273958e0ba99365099573ddaa8a39"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/291e66a76eb39f2fb8f880d38edc30dbd7acd9a2",
-                "reference": "291e66a76eb39f2fb8f880d38edc30dbd7acd9a2",
+                "url": "https://api.github.com/repos/sebastianbergmann/phpunit/zipball/ede8276846c273958e0ba99365099573ddaa8a39",
+                "reference": "ede8276846c273958e0ba99365099573ddaa8a39",
                 "shasum": ""
             },
             "require": {
@@ -11911,7 +11907,7 @@
                 "phar-io/manifest": "^2.0.4",
                 "phar-io/version": "^3.2.1",
                 "php": ">=8.4.1",
-                "phpunit/php-code-coverage": "^14.5.2",
+                "phpunit/php-code-coverage": "^14.6.0",
                 "phpunit/php-file-iterator": "^7.0.2",
                 "phpunit/php-invoker": "^7.0.0",
                 "phpunit/php-text-template": "^6.0.1",
@@ -11928,6 +11924,7 @@
                 "sebastian/recursion-context": "^8.0.1",
                 "sebastian/type": "^7.0.2",
                 "sebastian/version": "^7.1.0",
+                "sebastian/version-requirement": "^1.0.0",
                 "staabm/side-effects-detector": "^1.0.5"
             },
             "bin": [
@@ -11936,7 +11933,7 @@
             "type": "library",
             "extra": {
                 "branch-alias": {
-                    "dev-main": "13.4-dev"
+                    "dev-main": "13.5-dev"
                 }
             },
             "autoload": {
@@ -11968,7 +11965,7 @@
             "support": {
                 "issues": "https://github.com/sebastianbergmann/phpunit/issues",
                 "security": "https://github.com/sebastianbergmann/phpunit/security/policy",
-                "source": "https://github.com/sebastianbergmann/phpunit/tree/13.4.8"
+                "source": "https://github.com/sebastianbergmann/phpunit/tree/13.5.1"
             },
             "funding": [
                 {
@@ -11976,8 +11973,8 @@
                     "type": "other"
                 }
             ],
-            "time": "2026-11-19T12:17:15+00:00",
-            "published-time": "2026-11-19T12:18:28+00:00"
+            "time": "2026-12-04T09:37:08+00:00",
+            "published-time": "2026-12-04T09:38:22+00:00"
         },
         {
             "name": "rector/rector",
@@ -13157,6 +13154,76 @@
             ],
             "time": "2026-11-09T06:31:27+00:00",
             "published-time": "2026-11-09T06:31:50+00:00"
+        },
+        {
+            "name": "sebastian/version-requirement",
+            "version": "1.0.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/sebastianbergmann/version-requirement.git",
+                "reference": "890c5d66baec71e3b3c0b9f7fdd162122b9216aa"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/sebastianbergmann/version-requirement/zipball/890c5d66baec71e3b3c0b9f7fdd162122b9216aa",
+                "reference": "890c5d66baec71e3b3c0b9f7fdd162122b9216aa",
+                "shasum": ""
+            },
+            "require": {
+                "php": ">=8.4"
+            },
+            "require-dev": {
+                "phpunit/phpunit": "^13.4.5"
+            },
+            "type": "library",
+            "extra": {
+                "branch-alias": {
+                    "dev-main": "1.0-dev"
+                }
+            },
+            "autoload": {
+                "classmap": [
+                    "src/"
+                ]
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "BSD-3-Clause"
+            ],
+            "authors": [
+                {
+                    "name": "Sebastian Bergmann",
+                    "email": "sebastian@phpunit.de",
+                    "role": "lead"
+                }
+            ],
+            "description": "Library for working with version requirements",
+            "homepage": "https://github.com/sebastianbergmann/version-requirement",
+            "support": {
+                "issues": "https://github.com/sebastianbergmann/version-requirement/issues",
+                "security": "https://github.com/sebastianbergmann/version-requirement/security/policy",
+                "source": "https://github.com/sebastianbergmann/version-requirement/tree/1.0.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/sebastianbergmann",
+                    "type": "github"
+                },
+                {
+                    "url": "https://liberapay.com/sebastianbergmann",
+                    "type": "liberapay"
+                },
+                {
+                    "url": "https://thanks.dev/u/gh/sebastianbergmann",
+                    "type": "thanks_dev"
+                },
+                {
+                    "url": "https://tidelift.com/funding/github/packagist/sebastian/version-requirement",
+                    "type": "tidelift"
+                }
+            ],
+            "time": "2026-10-30T08:44:29+00:00",
+            "published-time": "2026-10-30T08:45:17+00:00"
         },
         {
             "name": "staabm/side-effects-detector",
