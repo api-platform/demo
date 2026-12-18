@@ -97,7 +97,8 @@ final class McpTest extends ApiTestCase
     {
         $result = $this->call('tools/call', ['name' => 'get_book', 'arguments' => ['id' => (string) Uuid::v7()]]);
 
-        self::assertArrayHasKey('error', $result);
+        self::assertArrayNotHasKey('error', $result);
+        self::assertTrue($result['result']['isError']);
     }
 
     #[Test]
@@ -164,7 +165,9 @@ final class McpTest extends ApiTestCase
             'rating' => 5,
         ]], $token);
 
-        self::assertSame('Access Denied.', $result['error']['message']);
+        self::assertArrayNotHasKey('error', $result);
+        self::assertTrue($result['result']['isError']);
+        self::assertSame('Access Denied.', $result['result']['content'][0]['text']);
     }
 
     #[Test]
@@ -209,7 +212,9 @@ final class McpTest extends ApiTestCase
             'rating' => 5,
         ]], $token);
 
-        self::assertStringContainsString('You have already reviewed this book.', $result['error']['message']);
+        self::assertArrayNotHasKey('error', $result);
+        self::assertTrue($result['result']['isError']);
+        self::assertStringContainsString('You have already reviewed this book.', $result['result']['content'][0]['text']);
     }
 
     #[Test]
@@ -239,7 +244,9 @@ final class McpTest extends ApiTestCase
             'rating' => 5,
         ]], $token);
 
-        self::assertSame('Book not found.', $result['error']['message']);
+        self::assertArrayNotHasKey('error', $result);
+        self::assertTrue($result['result']['isError']);
+        self::assertSame('Book not found.', $result['result']['content'][0]['text']);
     }
 
     private function generateToken(string $email, array $claims = []): string
