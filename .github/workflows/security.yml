@@ -11,10 +11,6 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref || github.run_id }}
   cancel-in-progress: true
 
-env:
-  GKE_CLUSTER: api-platform-demo
-  GCE_ZONE: europe-west1-c
-
 jobs:
   scan:
     name: Docker Vulnerability Scan
@@ -27,41 +23,24 @@ jobs:
       fail-fast: false
     permissions:
       contents: 'read'
-      id-token: 'write'
     steps:
       -
         name: Checkout
         uses: actions/checkout@v7
       -
-        name: Auth gcloud
-        id: auth
-        uses: google-github-actions/auth@v3
-        with:
-          token_format: access_token
-          credentials_json: ${{ secrets.GKE_SA_KEY }}
-      -
-        name: Login to GAR
+        name: Login to Scaleway Container Registry
         uses: docker/login-action@v4
         with:
-          registry: europe-west1-docker.pkg.dev
-          username: oauth2accesstoken
-          password: ${{ steps.auth.outputs.access_token }}
-      -
-        name: Setup gcloud
-        uses: google-github-actions/setup-gcloud@v3
-        with:
-          project_id: ${{ secrets.gke-project }}
-          # gcloud >= 571 crashes with SA key JSON auth, see https://github.com/google-github-actions/auth/issues/535
-          version: '570.0.0'
-      -
-        name: Configure gcloud
-        run: |
-          gcloud components install gke-gcloud-auth-plugin
-          gcloud --quiet auth configure-docker
-          gcloud container clusters get-credentials ${{ env.GKE_CLUSTER }} --zone ${{ env.GCE_ZONE }}
+          registry: rg.fr-par.scw.cloud
+          username: ${{ secrets.SCW_USERNAME }}
+          password: ${{ secrets.SCW_SECRET_KEY }}
+      # The CD workflow tags the images with the short SHA of the commit, there is no "latest" tag
       -
         name: Pull Docker Image
-        run: docker pull europe-west1-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/${{ secrets.GKE_PROJECT }}/${{ matrix.image }}:latest
+        run: |
+          image="rg.fr-par.scw.cloud/infra-mut-cr-scw/api-platform-demo-${{ matrix.image }}:prod-${GITHUB_SHA::7}"
+          docker pull "$image"
+          echo "IMAGE=$image" >> "$GITHUB_ENV"
       -
         name: Cache Trivy
         uses: actions/cache@v6
@@ -74,7 +53,7 @@ jobs:
         name: Run Trivy Vulnerability Scanner
         uses: aquasecurity/trivy-action@v0.36.0
         with:
-          image-ref: 'europe-west1-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/${{ secrets.GKE_PROJECT }}/${{ matrix.image }}:latest'
+          image-ref: ${{ env.IMAGE }}
           exit-code: '1'
           ignore-unfixed: true
           vuln-type: 'os'

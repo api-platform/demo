@@ -55,9 +55,9 @@ services:
 
   keycloak:
     build:
-      context: ./helm/api-platform/keycloak/
+      context: ./keycloak/
       target: keycloak
     command: start-dev --import-realm
     volumes:
-      - ./helm/api-platform/keycloak/themes/api-platform-demo:/opt/keycloak/themes/api-platform-demo
-      - ./helm/api-platform/keycloak/config:/opt/keycloak/data/import
+      - ./keycloak/themes/api-platform-demo:/opt/keycloak/themes/api-platform-demo
+      - ./keycloak/config:/opt/keycloak/data/import

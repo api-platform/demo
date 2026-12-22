@@ -26,7 +26,7 @@ services:
             timeout {
                 backend 30s
             }
-            # Redis only, shared by the php instances: see helm/api-platform/values.yaml
+            # Redis only, shared by the php instances
             redis {
                 url redis:6379
             }
@@ -65,7 +65,7 @@ services:
   keycloak:
     image: ${KEYCLOAK_DOCKER_IMAGE}
     build:
-      context: ./helm/api-platform/keycloak/
+      context: ./keycloak/
       target: keycloak
     environment:
       KC_BOOTSTRAP_ADMIN_PASSWORD: ${KC_BOOTSTRAP_ADMIN_PASSWORD}

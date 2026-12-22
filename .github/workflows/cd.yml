@@ -1,140 +1,108 @@
 # yaml-language-server: $schema=https://github.com/SchemaStore/schemastore/blob/master/src/schemas/json/github-workflow.json
+# Builds the php, pwa and keycloak images: main is deployed to production, pull requests with the
+# "deploy" label to the preview environment.
 name: CD
 
 on:
   push:
     branches:
       - main
-  # Deploy PR if "deploy" label exists
   pull_request:
     types: [ reopened, synchronize, labeled ]
-  # Redeploy the tip of main, e.g. after a half-failed helm upgrade
   workflow_dispatch: ~
 
-# Serialize helm deployments: two close merges would otherwise run two concurrent
-# `helm upgrade prod` and leave the release stuck in pending-upgrade. Never cancel in
-# flight, an interrupted `helm upgrade --wait` blocks the next deployment.
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: true
+
+permissions:
+  contents: read
 
 jobs:
-  build:
-    name: Build
-    # A workflow_dispatch can target any ref, so production is explicitly pinned to main:
-    # without this, dispatching on a feature branch would deploy it to prod unreviewed.
-    if: ${{ github.repository == 'api-platform/demo' && ((github.event_name == 'pull_request' && contains(github.event.pull_request.labels.*.name, 'deploy')) || (github.event_name != 'pull_request' && github.ref == 'refs/heads/main')) }}
+  build-push:
+    name: Build ${{ matrix.image }}
+    if: ${{ github.repository == 'api-platform/demo' && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'deploy')) }}
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: php
+            context: ./api
+            target: frankenphp_prod
+          - image: pwa
+            context: ./pwa
+            target: prod
+          - image: keycloak
+            context: ./keycloak
+            target: keycloak
     env:
-      PHP_DOCKER_IMAGE: europe-west1-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/${{ secrets.GKE_PROJECT }}/php:${{ github.sha }}
-      PWA_DOCKER_IMAGE: europe-west1-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/${{ secrets.GKE_PROJECT }}/pwa:${{ github.sha }}
-      KEYCLOAK_DOCKER_IMAGE: europe-west1-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/${{ secrets.GKE_PROJECT }}/keycloak:${{ github.sha }}
-    permissions:
-      contents: 'read'
-      id-token: 'write'
-    outputs:
-      environment: ${{ steps.set-github-outputs.outputs.environment }}
-      url: ${{ steps.set-github-outputs.outputs.url }}
+      ENVIRONMENT: ${{ github.ref_name == github.event.repository.default_branch && 'prod' || 'nonprod' }}
+      # Public host: NEXT_PUBLIC_* is inlined in the PWA bundle at build time.
+      HOST: ${{ github.ref_name == github.event.repository.default_branch && 'demo.api-platform.com' || 'api-platform-demo.lt-mut-nonprod-scw.les-tilleuls.solutions' }}
     steps:
-      -
-        name: Sets GitHub Outputs
-        id: set-github-outputs
-        run: |
-          if [ "${{ github.event_name }}" != "pull_request" ]; then
-            echo "environment=prod" >> "$GITHUB_OUTPUT"
-            echo "url=demo.api-platform.com" >> "$GITHUB_OUTPUT"
-          else
-            echo "environment=pr-${{ github.event.pull_request.number }}" >> "$GITHUB_OUTPUT"
-            echo "url=pr-${{ github.event.pull_request.number }}-demo.api-platform.com" >> "$GITHUB_OUTPUT"
-          fi
-      -
-        name: Checkout
-        uses: actions/checkout@v7
-      -
-        name: Set up Docker Buildx
-        uses: docker/setup-buildx-action@v4
-      -
-        name: Auth gcloud
-        id: auth
-        uses: google-github-actions/auth@v3
+      - uses: actions/checkout@v7
         with:
-          token_format: access_token
-          credentials_json: ${{ secrets.GKE_SA_KEY }}
-      -
-        name: Login to GAR
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to Scaleway Container Registry
         uses: docker/login-action@v4
         with:
-          registry: europe-west1-docker.pkg.dev
-          username: oauth2accesstoken
-          password: ${{ steps.auth.outputs.access_token }}
-      -
-        name: Generate BETTER_AUTH_SECRET
-        run: echo "BETTER_AUTH_SECRET=$(openssl rand -hex 32)" >> $GITHUB_ENV
-      # https://nextjs.org/docs/app/building-your-application/configuring/environment-variables#bundling-environment-variables-for-the-browser
-      -
-        name: Generate NEXT_PUBLIC_OIDC_SERVER_URL
-        run: echo "NEXT_PUBLIC_OIDC_SERVER_URL=https://${{ steps.set-github-outputs.outputs.url }}/oidc/realms/demo" >> $GITHUB_ENV
-      -
-        name: Generate NEXT_DEPLOYMENT_ID
-        run: echo "NEXT_DEPLOYMENT_ID=${{ github.sha }}" >> $GITHUB_ENV
-      -
-        name: Build Docker images
-        uses: docker/bake-action@v7
+          registry: rg.fr-par.scw.cloud
+          username: ${{ secrets.SCW_USERNAME }}
+          password: ${{ secrets.SCW_SECRET_KEY }}
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v5
         with:
-          # push and load may not be set together
-          # must push manually in a next step
+          images: rg.fr-par.scw.cloud/infra-mut-cr-scw/api-platform-demo-${{ matrix.image }}
+          tags: |
+            type=ref,event=pr
+            type=raw,value={{sha}}
+          flavor: |
+            prefix=${{ env.ENVIRONMENT }}-,onlatest=true
+
+      - name: Build/Push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
           pull: true
-          load: true
-          files: |
-            compose.yaml
-            compose.prod.yaml
-          set: |
-            php.cache-from=type=gha,scope=php-${{ github.ref }}
-            php.cache-from=type=gha,scope=php-refs/heads/main
-            php.cache-to=type=gha,scope=php-${{ github.ref }},mode=max
-            pwa.cache-from=type=gha,scope=pwa-${{ github.ref }}
-            pwa.cache-from=type=gha,scope=pwa-refs/heads/main
-            pwa.cache-to=type=gha,scope=pwa-${{ github.ref }},mode=max
-            keycloak.cache-from=type=gha,scope=keycloak-${{ github.ref }}
-            keycloak.cache-from=type=gha,scope=keycloak-refs/heads/main
-            keycloak.cache-to=type=gha,scope=keycloak-${{ github.ref }},mode=max
-      -
-        name: Docker push
-        run: |
-          docker push $PHP_DOCKER_IMAGE
-          docker push $PWA_DOCKER_IMAGE
-          docker push $KEYCLOAK_DOCKER_IMAGE
-      -
-        name: Docker tag and push latest
-        if: github.event_name != 'pull_request'
-        run: |
-          docker tag $PHP_DOCKER_IMAGE europe-west1-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/${{ secrets.GKE_PROJECT }}/php:latest
-          docker tag $PWA_DOCKER_IMAGE europe-west1-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/${{ secrets.GKE_PROJECT }}/pwa:latest
-          docker tag $KEYCLOAK_DOCKER_IMAGE europe-west1-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/${{ secrets.GKE_PROJECT }}/keycloak:latest
-          docker push europe-west1-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/${{ secrets.GKE_PROJECT }}/php:latest
-          docker push europe-west1-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/${{ secrets.GKE_PROJECT }}/pwa:latest
-          docker push europe-west1-docker.pkg.dev/${{ secrets.GKE_PROJECT }}/${{ secrets.GKE_PROJECT }}/keycloak:latest
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Only used by the PWA (https://nextjs.org/docs/app/guides/environment-variables#bundling-environment-variables-for-the-browser)
+          build-args: |
+            NEXT_PUBLIC_OIDC_SERVER_URL=https://${{ env.HOST }}/oidc/realms/demo
+            NEXT_DEPLOYMENT_ID=${{ github.sha }}
+          cache-from: |
+            type=gha,scope=${{ matrix.image }}-${{ github.ref }}
+            type=gha,scope=${{ matrix.image }}-refs/heads/${{ github.event.repository.default_branch }}
+          cache-to: |
+            type=gha,scope=${{ matrix.image }}-${{ github.ref }},mode=max
 
-  deploy:
-    name: Deploy
-    needs: [ build ]
-    uses: ./.github/workflows/deploy.yml
-    with:
-      docker-images-version: ${{ github.sha }}
-      gke-cluster: api-platform-demo
-      gke-zone: europe-west1-c
-      environment: ${{ needs.build.outputs.environment }}
-      url: ${{ needs.build.outputs.url }}
-    secrets:
-      gke-credentials: ${{ secrets.GKE_SA_KEY }}
-      gke-project: ${{ secrets.GKE_PROJECT }}
-      cloudflare-api-token: ${{ secrets.CF_API_TOKEN }}
-      cloudflare-zone-id: ${{ secrets.CF_ZONE_ID }}
-      keycloak-admin-password: ${{ secrets.KEYCLOAK_ADMIN_PASSWORD }}
-
-  check:
-    name: Check
-    needs: [ deploy ]
-    uses: ./.github/workflows/check.yml
-    with:
-      url: ${{needs.deploy.outputs.url}}
+      - name: Summary
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          {
+            echo "## Image ${{ matrix.image }}"
+            echo
+            echo "| Image | Tag |"
+            echo "| --- | --- |"
+            while IFS= read -r ref; do
+              [ -z "$ref" ] && continue
+              echo "| \`${ref%:*}\` | \`${ref##*:}\` |"
+            done <<< "$TAGS"
+            echo
+            echo "- **Target** : \`$TARGET\`"
+            echo "- **Digest** : \`$DIGEST\`"
+            echo "- **Commit** : \`$GITHUB_SHA\` (\`$GITHUB_REF_NAME\`)"
+          } >> "$GITHUB_STEP_SUMMARY"
