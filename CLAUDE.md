@@ -7,7 +7,7 @@ This is the official [API Platform](https://api-platform.com) demo application, 
 - **`api/`** — Backend: API Platform 5.0 + Symfony 8.2 + Doctrine ORM 3, PHP ≥ 8.5
 - **`pwa/`** — Frontend: Next.js 16 + React 19 + React Admin + `@api-platform/admin`
 - **`e2e/`** — End-to-end tests: Playwright 1.50
-- **`helm/`** — Kubernetes deployment via Helm (GKE)
+- **`keycloak/`** — Keycloak image, realm and theme
 - **`.github/`** — GitHub Actions workflows (CI, Claude)
 
 Authentication is handled via **Keycloak** (OIDC) + **JWT** (`web-token/jwt-bundle`).
@@ -101,7 +101,7 @@ Follow **Conventional Commits**:
 ```
 
 - Valid types: `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`, `chore`, `revert`
-- Scopes: `api`, `pwa`, `e2e`, `helm`, `ci`, or omitted for cross-cutting changes
+- Scopes: `api`, `pwa`, `e2e`, `ci`, or omitted for cross-cutting changes
 - Description: imperative mood, lowercase, no trailing period
 - Individual commits are squashed on merge; only the PR title must conform
 

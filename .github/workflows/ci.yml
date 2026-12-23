@@ -274,24 +274,6 @@ jobs:
         working-directory: pwa
         run: pnpm lint
 
-      # Lint HELM
-      -
-        name: Cache Helm Dependencies
-        uses: actions/cache@v6
-        with:
-          path: helm/api-platform/charts/
-          key: ${{ runner.os }}-helm-dependencies-${{ github.run_id }}
-          restore-keys: |
-            ${{ runner.os }}-helm-dependencies-
-      -
-        name: Build Helm Dependencies
-        run: |
-          helm repo add external-dns https://kubernetes-sigs.github.io/external-dns/
-          helm dependency build ./helm/api-platform
-      -
-        name: Lint Helm
-        run: helm lint ./helm/api-platform/
-
       # Lint Markdown Docs
       -
         name: Lint changelog file

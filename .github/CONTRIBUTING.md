@@ -72,9 +72,8 @@ API Platform > Run workflow.
 
 The workflow targets the **latest stable release**, including major ones, and does nothing if the
 demo is already up to date. A maintenance tag on an older branch of `api-platform/core` is therefore
-ignored, and the demo is never downgraded. It updates the Composer and Helm dependencies, bumps the
-version in `api/config/packages/api_platform.yaml` and `helm/api-platform/Chart.yaml`, and opens a
-Pull Request.
+ignored, and the demo is never downgraded. It updates the Composer dependencies, bumps the version in
+`api/config/packages/api_platform.yaml`, and opens a Pull Request.
 
 There is **no auto-merge**: a member of the API Platform organization must review and merge it.
 There is no release to create either, see "Deployment" below.
@@ -97,26 +96,18 @@ baseline.
 
 ## Deployment
 
-Every merge on `main` deploys to production (https://demo.api-platform.com). There is no release
-and no tag on this repository: the deployed version is the tip of `main`, and the running commit is
-readable from the `app.kubernetes.io/version` label of the Kubernetes deployments.
+Every merge on `main` builds the production images and pushes them to the Scaleway Container Registry
+(`prod-<commit>` tags). The hosting platform then deploys them to https://demo.api-platform.com.
+There is no release and no tag on this repository: the deployed version is the tip of `main`.
 
 This also means a security fix can be shipped without waiting for an API Platform release.
 
-To deploy a Pull Request to its own environment, add the `deploy` label to it. The environment is
-destroyed when the Pull Request is closed.
+To deploy a Pull Request to its own preview environment, add the `deploy` label to it (`sha-<commit>` tags).
+The environment is deleted when the Pull Request is closed or the label removed.
 
 ### Rolling back
 
-Redeploying an arbitrary commit from the GitHub UI is not possible: `workflow_dispatch` only accepts
-a branch or a tag name, never a commit SHA. Roll back with Helm, which keeps the release history:
-
-```bash
-helm history prod --namespace=prod
-helm rollback prod <revision> --namespace=prod
-```
-
-Alternatively, revert the offending commit and merge the revert, which rebuilds and redeploys.
+Revert the offending commit and merge the revert, which rebuilds and redeploys.
 
 ## Squash your Commits
 

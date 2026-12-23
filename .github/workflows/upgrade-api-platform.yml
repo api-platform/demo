@@ -114,11 +114,8 @@ jobs:
         run: |
           set -euo pipefail
           sed -i -E "s|^(    version: ).*|\1$VERSION|" api/config/packages/api_platform.yaml
-          sed -i -E "s|^(version: ).*|\1$VERSION|; s|^(appVersion: ).*|\1$VERSION|" helm/api-platform/Chart.yaml
           # Fail loudly rather than silently skipping a file whose layout changed.
           grep -q "^    version: $VERSION$" api/config/packages/api_platform.yaml
-          grep -q "^version: $VERSION$" helm/api-platform/Chart.yaml
-          grep -q "^appVersion: $VERSION$" helm/api-platform/Chart.yaml
       -
         name: Create Pull Request
         uses: peter-evans/create-pull-request@v8
@@ -141,7 +138,6 @@ jobs:
           add-paths: |
             api/composer.*
             api/config/packages/api_platform.yaml
-            helm/api-platform/Chart.yaml
       -
         # The run is dispatched by the GitHub App, so a failure notifies nobody.
         # Unconditional on purpose: a failure in "Resolve versions" leaves `upgrade` unset.

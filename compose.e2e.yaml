@@ -34,6 +34,6 @@ services:
       KC_HTTPS_CERTIFICATE_FILE: /opt/keycloak/certs/tls.crt
       KC_HTTPS_CERTIFICATE_KEY_FILE: /opt/keycloak/certs/tls.key
     volumes:
-      - ./helm/api-platform/keycloak/certs/tls.crt:/opt/keycloak/certs/tls.crt:ro
-      - ./helm/api-platform/keycloak/certs/tls.pem:/opt/keycloak/certs/tls.key:ro
-      - ./helm/api-platform/keycloak/config:/opt/keycloak/data/import
+      - ./keycloak/certs/tls.crt:/opt/keycloak/certs/tls.crt:ro
+      - ./keycloak/certs/tls.pem:/opt/keycloak/certs/tls.key:ro
+      - ./keycloak/config:/opt/keycloak/data/import
