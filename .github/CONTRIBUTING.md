@@ -102,7 +102,8 @@ There is no release and no tag on this repository: the deployed version is the t
 
 This also means a security fix can be shipped without waiting for an API Platform release.
 
-To deploy a Pull Request to the shared preview environment, add the `deploy` label to it (`nonprod-*` tags).
+To deploy a Pull Request to its own preview environment, add the `deploy` label to it (`sha-<commit>` tags).
+The environment is deleted when the Pull Request is closed or the label removed.
 
 ### Rolling back
 

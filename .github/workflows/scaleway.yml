@@ -1,0 +1,111 @@
+# yaml-language-server: $schema=https://github.com/SchemaStore/schemastore/blob/master/src/schemas/json/github-workflow.json
+# Builds the php, pwa and keycloak images: main is deployed to production, pull requests with the
+# "deploy" label to their own preview environment, any other ref (workflow_dispatch) to nonprod.
+name: Build (Scaleway)
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    types: [ reopened, synchronize, labeled ]
+  workflow_dispatch: ~
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-push:
+    name: Build ${{ matrix.image }}
+    if: ${{ github.repository == 'api-platform/demo' && (github.event_name != 'pull_request' || contains(github.event.pull_request.labels.*.name, 'deploy')) }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: php
+            context: ./api
+            target: frankenphp_prod
+          - image: pwa
+            context: ./pwa
+            target: prod
+          - image: keycloak
+            context: ./helm/api-platform/keycloak
+            target: keycloak
+    env:
+      # The hosting platform selects the images to deploy with this prefix.
+      TAG_PREFIX: ${{ github.event_name == 'pull_request' && 'sha' || github.ref_name == github.event.repository.default_branch && 'prod' || 'nonprod' }}
+      # Public host: NEXT_PUBLIC_* is inlined in the PWA bundle at build time.
+      HOST: ${{ github.event_name == 'pull_request' && format('pr-{0}-api-platform-demo.lt-mut-nonprod-scw.les-tilleuls.solutions', github.event.pull_request.number) || github.ref_name == github.event.repository.default_branch && 'demo.api-platform.com' || 'api-platform-demo.lt-mut-nonprod-scw.les-tilleuls.solutions' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4
+
+      - name: Login to Scaleway Container Registry
+        uses: docker/login-action@v4
+        with:
+          registry: rg.fr-par.scw.cloud
+          username: ${{ secrets.SCW_USERNAME }}
+          password: ${{ secrets.SCW_SECRET_KEY }}
+
+      - name: Docker meta
+        id: meta
+        uses: docker/metadata-action@v5
+        env:
+          # Tag with the head commit of the pull request, not with GitHub's temporary merge commit.
+          DOCKER_METADATA_PR_HEAD_SHA: "true"
+        with:
+          images: rg.fr-par.scw.cloud/infra-mut-cr-scw/api-platform-demo-${{ matrix.image }}
+          tags: |
+            type=raw,value={{sha}}
+          flavor: |
+            prefix=${{ env.TAG_PREFIX }}-,onlatest=true
+
+      - name: Build/Push
+        id: build
+        uses: docker/build-push-action@v6
+        with:
+          context: ${{ matrix.context }}
+          target: ${{ matrix.target }}
+          pull: true
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          # Only used by the PWA (https://nextjs.org/docs/app/guides/environment-variables#bundling-environment-variables-for-the-browser)
+          build-args: |
+            NEXT_PUBLIC_OIDC_SERVER_URL=https://${{ env.HOST }}/oidc/realms/demo
+            NEXT_DEPLOYMENT_ID=${{ github.sha }}
+          cache-from: |
+            type=gha,scope=${{ matrix.image }}-${{ github.ref }}
+            type=gha,scope=${{ matrix.image }}-refs/heads/${{ github.event.repository.default_branch }}
+          cache-to: |
+            type=gha,scope=${{ matrix.image }}-${{ github.ref }},mode=max
+
+      - name: Summary
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }}
+          DIGEST: ${{ steps.build.outputs.digest }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          {
+            echo "## Image ${{ matrix.image }}"
+            echo
+            echo "| Image | Tag |"
+            echo "| --- | --- |"
+            while IFS= read -r ref; do
+              [ -z "$ref" ] && continue
+              echo "| \`${ref%:*}\` | \`${ref##*:}\` |"
+            done <<< "$TAGS"
+            echo
+            echo "- **Target** : \`$TARGET\`"
+            echo "- **Digest** : \`$DIGEST\`"
+            echo "- **Commit** : \`$GITHUB_SHA\` (\`$GITHUB_REF_NAME\`)"
+          } >> "$GITHUB_STEP_SUMMARY"
