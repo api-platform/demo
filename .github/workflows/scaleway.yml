@@ -62,7 +62,7 @@ jobs:
           images: rg.fr-par.scw.cloud/infra-mut-cr-scw/api-platform-demo-${{ matrix.image }}
           tags: |
             type=ref,event=pr
-            type=raw,value=sha-{{sha}}
+            type=raw,value={{sha}}
           flavor: |
             prefix=${{ env.ENVIRONMENT }}-,onlatest=true
 
