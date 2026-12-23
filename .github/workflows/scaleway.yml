@@ -17,7 +17,6 @@ concurrency:
 
 permissions:
   contents: read
-  packages: write
 
 jobs:
   build-push:
@@ -49,18 +48,18 @@ jobs:
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v4
 
-      - name: Login to GitHub Container Registry
+      - name: Login to Scaleway Container Registry
         uses: docker/login-action@v4
         with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
+          registry: rg.fr-par.scw.cloud
+          username: ${{ secrets.SCW_USERNAME }}
+          password: ${{ secrets.SCW_SECRET_KEY }}
 
       - name: Docker meta
         id: meta
         uses: docker/metadata-action@v5
         with:
-          images: ghcr.io/${{ github.repository }}/${{ matrix.image }}
+          images: rg.fr-par.scw.cloud/infra-mut-cr-scw/api-platform-demo-${{ matrix.image }}
           tags: |
             type=ref,event=pr
             type=raw,value=sha-{{sha}}
