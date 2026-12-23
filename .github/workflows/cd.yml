@@ -1,6 +1,6 @@
 # yaml-language-server: $schema=https://github.com/SchemaStore/schemastore/blob/master/src/schemas/json/github-workflow.json
 # Builds the php, pwa and keycloak images: main is deployed to production, pull requests with the
-# "deploy" label to the preview environment.
+# "deploy" label to their own preview environment, any other ref (workflow_dispatch) to nonprod.
 name: CD
 
 on:
@@ -37,9 +37,10 @@ jobs:
             context: ./keycloak
             target: keycloak
     env:
-      ENVIRONMENT: ${{ github.ref_name == github.event.repository.default_branch && 'prod' || 'nonprod' }}
+      # The hosting platform selects the images to deploy with this prefix.
+      TAG_PREFIX: ${{ github.event_name == 'pull_request' && 'sha' || github.ref_name == github.event.repository.default_branch && 'prod' || 'nonprod' }}
       # Public host: NEXT_PUBLIC_* is inlined in the PWA bundle at build time.
-      HOST: ${{ github.ref_name == github.event.repository.default_branch && 'demo.api-platform.com' || 'api-platform-demo.lt-mut-nonprod-scw.les-tilleuls.solutions' }}
+      HOST: ${{ github.event_name == 'pull_request' && format('pr-{0}-api-platform-demo.lt-mut-nonprod-scw.les-tilleuls.solutions', github.event.pull_request.number) || github.ref_name == github.event.repository.default_branch && 'demo.api-platform.com' || 'api-platform-demo.lt-mut-nonprod-scw.les-tilleuls.solutions' }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -58,13 +59,15 @@ jobs:
       - name: Docker meta
         id: meta
         uses: docker/metadata-action@v5
+        env:
+          # Tag with the head commit of the pull request, not with GitHub's temporary merge commit.
+          DOCKER_METADATA_PR_HEAD_SHA: "true"
         with:
           images: rg.fr-par.scw.cloud/infra-mut-cr-scw/api-platform-demo-${{ matrix.image }}
           tags: |
-            type=ref,event=pr
             type=raw,value={{sha}}
           flavor: |
-            prefix=${{ env.ENVIRONMENT }}-,onlatest=true
+            prefix=${{ env.TAG_PREFIX }}-,onlatest=true
 
       - name: Build/Push
         id: build
